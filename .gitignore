@@ -1,0 +1,9 @@
+# Environnement virtuel et fichiers compilés de Python
+.venv/
+__pycache__/
+
+# Fichiers du système macOS
+.DS_Store
+
+# Documents produits par le programme
+resultats/

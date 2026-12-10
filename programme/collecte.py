@@ -1,0 +1,123 @@
+"""Collecte complète d'un ou plusieurs sites LibGuides : guides, pages, sous-pages et liens."""
+
+import argparse
+import time
+from pathlib import Path
+
+import api
+import guides as analyse
+import robots
+import stockage
+
+DOSSIER_RESULTATS = Path(__file__).resolve().parent.parent / "resultats"
+
+
+class Rythme:
+    """Fait attendre le délai demandé entre deux requêtes au même site."""
+
+    def __init__(self, delai):
+        self.delai = delai
+        self.derniere = 0.0
+
+    def attendre(self):
+        reste = self.delai - (time.monotonic() - self.derniere)
+        if reste > 0:
+            time.sleep(reste)
+        self.derniere = time.monotonic()
+
+
+def normaliser(site):
+    """« boite-outils.bib.umontreal.ca/ » devient « https://boite-outils.bib.umontreal.ca »."""
+    site = site.strip().rstrip("/")
+    return site if site.startswith("http") else "https://" + site
+
+
+def pages_a_faire(base, site):
+    return base.execute(
+        "SELECT pages.* FROM pages JOIN guides ON pages.guide = guides.adresse "
+        "WHERE guides.site = ? AND pages.etat = 'a_faire'", (site,)).fetchall()
+
+
+def collecter_site(base, site, limite=None, type_de_guide=None, signaler=print):
+    """Collecte un site. Reprend là où une collecte précédente s'est arrêtée."""
+    site = normaliser(site)
+    regles = robots.analyser(robots.telecharger(site))
+    rythme = Rythme(robots.delai(regles))
+    signaler(f"{site} : délai de {rythme.delai} secondes entre deux requêtes.")
+
+    # 1. Liste des guides, par l'API (seulement au premier passage).
+    if not base.execute("SELECT 1 FROM sites WHERE adresse = ?", (site,)).fetchone():
+        rythme.attendre()
+        site_id = api.identifiant_du_site(api.lire(site + "/"))
+        if not site_id:
+            raise RuntimeError(f"Identifiant LibGuides introuvable pour {site}.")
+        serveur, liste = api.liste_des_guides(site_id, type_de_guide)
+        if limite:
+            liste = liste[:limite]
+        stockage.ajouter_site(base, site, site_id, serveur, rythme.delai)
+        stockage.ajouter_guides(base, site, liste)
+        signaler(f"{site} : {len(liste)} guides trouvés.")
+
+    # 2. Page d'accueil de chaque guide : liste des pages et liens de la première page.
+    restants = base.execute("SELECT * FROM guides WHERE site = ? AND etat = 'a_faire'", (site,)).fetchall()
+    for numero, guide in enumerate(restants, 1):
+        adresse = guide["adresse"]
+        if not robots.permis(regles, adresse):
+            stockage.marquer(base, "guides", adresse, "interdit")
+            continue
+        try:
+            rythme.attendre()
+            resultat = analyse.analyser_page(api.lire(adresse), adresse)
+            pages = resultat["pages"] or [{"page_id": "unique", "titre": guide["titre"],
+                                           "parent_id": None, "adresse": adresse, "active": True}]
+            for page in pages:
+                if page["active"]:
+                    page["adresse"] = adresse  # déjà téléchargée
+            stockage.ajouter_pages(base, adresse, pages)
+            active = next((p for p in pages if p["active"]), pages[0])
+            stockage.enregistrer_liens(base, adresse, active["page_id"], resultat["liens"])
+            guide_id = pages[0].get("guide_id")
+            stockage.marquer(base, "guides", adresse, "fait", guide_id=guide_id)
+            signaler(f"Guide {numero}/{len(restants)} : {guide['titre']} ({len(pages)} page{'s' if len(pages) > 1 else ''})")
+        except Exception as erreur:
+            stockage.marquer(base, "guides", adresse, "erreur")
+            signaler(f"Erreur pour le guide {adresse} : {erreur}")
+
+    # 3. Autres pages et sous-pages. Une page peut en révéler d'autres : on boucle.
+    while restants := pages_a_faire(base, site):
+        for numero, page in enumerate(restants, 1):
+            cle = (page["guide"], page["page_id"])
+            if not robots.permis(regles, page["adresse"]):
+                stockage.marquer(base, "pages", cle, "interdit")
+                continue
+            try:
+                rythme.attendre()
+                resultat = analyse.analyser_page(api.lire(page["adresse"]), page["adresse"])
+                stockage.ajouter_pages(base, page["guide"], resultat["pages"])
+                stockage.enregistrer_liens(base, page["guide"], page["page_id"], resultat["liens"])
+                signaler(f"Page {numero}/{len(restants)} : {page['titre']}")
+            except Exception as erreur:
+                stockage.marquer(base, "pages", cle, "erreur")
+                signaler(f"Erreur pour la page {page['adresse']} : {erreur}")
+
+
+def exporter(base, dossier=DOSSIER_RESULTATS):
+    stockage.exporter_csv(base, dossier)
+    stockage.exporter_json(base, Path(dossier) / "resultats.json")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Collecte des guides LibGuides.")
+    parser.add_argument("sites", nargs="+", help="Adresses des sites LibGuides")
+    parser.add_argument("--limite", type=int, help="Nombre maximal de guides par site (pour un test)")
+    parser.add_argument("--type", type=int, dest="type_de_guide", help="Type de guide (3 = par discipline)")
+    args = parser.parse_args()
+    base = stockage.ouvrir(DOSSIER_RESULTATS / "collecte.sqlite")
+    for site in args.sites:
+        collecter_site(base, site, args.limite, args.type_de_guide)
+    exporter(base)
+    print(f"Résultats dans {DOSSIER_RESULTATS}")
+
+
+if __name__ == "__main__":
+    main()
