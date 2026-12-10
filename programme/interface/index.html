@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moissonnage LibGuides</title>
+<script>
+  // Thème : le choix conservé dans le navigateur, sinon le réglage de l'appareil.
+  const CLE_THEME = "moissonnage_libguides_theme";
+  const systemeSombre = window.matchMedia("(prefers-color-scheme: dark)");
+  function lireTheme() { try { return localStorage.getItem(CLE_THEME) || "systeme"; } catch { return "systeme"; } }
+  function appliquerTheme() {
+    const choix = lireTheme();
+    const sombre = choix === "sombre" || (choix === "systeme" && systemeSombre.matches);
+    document.documentElement.dataset.theme = sombre ? "sombre" : "clair";
+    const bouton = document.getElementById("theme");
+    if (bouton) { bouton.title = sombre ? "Passer au thème clair" : "Passer au thème sombre"; bouton.setAttribute("aria-label", bouton.title); }
+  }
+  appliquerTheme();
+  systemeSombre.addEventListener("change", appliquerTheme);
+</script>
+<style>
+  /* Couleurs et composants repris de l'outil « Extraction de notices DSpace » (bibudem). */
+  :root {
+    color-scheme: light;
+    --fond: #ffffff; --fond-discret: #f6f8fa; --bordure: #d1d9e0;
+    --texte: #1f2328; --texte-discret: #59636e; --lien: #0969da;
+    --alerte: #d1242f; --alerte-fond: #ffebe9; --alerte-bordure: rgba(255, 129, 130, 0.4);
+    --succes: #1a7f37; --succes-fond: #dafbe1; --succes-bordure: rgba(74, 194, 107, 0.4);
+    --serie-1: #257de0;
+  }
+  :root[data-theme="sombre"] {
+    color-scheme: dark;
+    --fond: #0d1117; --fond-discret: #151b23; --bordure: #3d444d;
+    --texte: #f0f6fc; --texte-discret: #9198a1; --lien: #4493f8;
+    --alerte: #f85149; --alerte-fond: rgba(248, 81, 73, 0.1); --alerte-bordure: rgba(248, 81, 73, 0.4);
+    --succes: #3fb950; --succes-fond: rgba(46, 160, 67, 0.15); --succes-bordure: rgba(46, 160, 67, 0.4);
+    --serie-1: #338ced;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--fond); color: var(--texte);
+         font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+  .rangee, main { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  main { padding-top: 24px; padding-bottom: 48px; min-height: calc(100vh - 160px); }
+  h1 { font-size: 24px; font-weight: 600; line-height: 1.25; margin: 0 0 24px; padding-bottom: 8px; border-bottom: 1px solid var(--bordure); }
+  h2 { font-size: 16px; font-weight: 600; margin: 0; }
+  p { margin: 0; }
+  a { color: var(--lien); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .discret { color: var(--texte-discret); font-size: 12px; }
+  :focus-visible { outline: 2px solid var(--lien); outline-offset: -2px; }
+
+  select, input, button, textarea { height: 32px; padding: 0 12px; font: inherit; color: var(--texte);
+    background: var(--fond); border: 1px solid var(--bordure); border-radius: 6px; }
+  textarea { width: 100%; height: auto; min-height: 112px; padding: 8px 12px; resize: vertical;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  button { background: var(--fond-discret); font-weight: 500; cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.5; }
+  .principal { background: var(--lien); border-color: var(--lien); color: var(--fond); }
+  select { padding-right: 32px; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237d8590' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 8px center; }
+
+  .bandeau { background: var(--fond-discret); border-bottom: 1px solid var(--bordure); }
+  .bandeau .rangee { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 64px; }
+  .marques { display: flex; align-items: center; gap: 16px; margin-right: auto; }
+  .marques img { display: block; width: auto; height: 40px; }
+  .marques .separateur { width: 1px; height: 32px; background: var(--bordure); }
+  :root[data-theme="sombre"] .logo-clair, :root:not([data-theme="sombre"]) .logo-sombre { display: none; }
+  #outil { font-size: 16px; font-weight: 600; }
+  .icone { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
+    border-color: transparent; background: none; color: var(--texte-discret); }
+  .icone:hover { background: var(--fond-discret); border-color: var(--bordure); }
+  .icone svg { width: 16px; height: 16px; fill: currentColor; }
+  :root[data-theme="sombre"] #theme .lune, :root:not([data-theme="sombre"]) #theme .soleil { display: none; }
+
+  .pied { border-top: 1px solid var(--bordure); background: var(--fond-discret); color: var(--texte-discret); font-size: 12px; }
+  .pied .rangee { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; min-height: 64px; }
+  .pied ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+
+  .boite { border: 1px solid var(--bordure); border-radius: 6px; overflow: hidden; }
+  .boite > .entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px;
+    min-height: 48px; padding: 8px 16px; background: var(--fond-discret); border-bottom: 1px solid var(--bordure); }
+  .boite > .contenu { padding: 16px; }
+  .boite + .boite { margin-top: 24px; }
+
+  /* Formulaire : une étiquette au-dessus de chaque champ. */
+  .champs { display: grid; gap: 16px; }
+  .champs label { display: block; margin-bottom: 4px; font-weight: 600; }
+  .champs .discret { margin-top: 4px; }
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .options select, .options input { width: 100%; }
+  .actions { display: flex; gap: 8px; }
+
+  /* Progression : compteurs, barre, journal. */
+  .compteurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .compteurs dt { color: var(--texte-discret); font-size: 12px; }
+  .compteurs dd { margin: 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .barre { height: 8px; border-radius: 6px; background: var(--fond-discret); border: 1px solid var(--bordure); overflow: hidden; margin-bottom: 16px; }
+  .barre > div { height: 100%; width: 0; background: var(--serie-1); transition: width 0.3s; }
+  #journal { margin: 0; max-height: 240px; overflow-y: auto; padding: 8px 12px; background: var(--fond-discret);
+    border: 1px solid var(--bordure); border-radius: 6px; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre-wrap; }
+  .etiquette { display: inline-block; padding: 0 8px; border-radius: 2em; font-size: 12px; font-weight: 500; line-height: 22px; border: 1px solid var(--bordure); }
+  .etiquette.succes { color: var(--succes); background: var(--succes-fond); border-color: var(--succes-bordure); }
+  .etiquette.alerte { color: var(--alerte); background: var(--alerte-fond); border-color: var(--alerte-bordure); }
+  #message { margin-top: 12px; padding: 8px 12px; border-radius: 6px; color: var(--alerte); background: var(--alerte-fond); border: 1px solid var(--alerte-bordure); }
+
+  #fichiers { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+</style>
+</head>
+<body>
+<header class="bandeau">
+  <div class="rangee">
+    <div class="marques">
+      <a href="https://bib.umontreal.ca">
+        <img class="logo-clair" src="logo-bib.svg" alt="Les bibliothèques, Université de Montréal">
+        <img class="logo-sombre" src="logo-bib-blanc.svg" alt="Les bibliothèques, Université de Montréal">
+      </a>
+      <span class="separateur" aria-hidden="true"></span>
+      <span id="outil">Moissonnage LibGuides</span>
+    </div>
+    <button type="button" class="icone" id="theme">
+      <svg class="lune" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.598 1.591a.749.749 0 0 1 .785-.175 7.001 7.001 0 1 1-8.967 8.967.75.75 0 0 1 .961-.96 5.5 5.5 0 0 0 7.046-7.046.75.75 0 0 1 .175-.786Zm1.616 1.945a7 7 0 0 1-7.678 7.678 5.499 5.499 0 1 0 7.678-7.678Z"></path></svg>
+      <svg class="soleil" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-1.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm5.657-8.157a.75.75 0 0 1 0 1.061l-1.061 1.06a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734l1.06-1.06a.75.75 0 0 1 1.06 0Zm-9.193 9.193a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 1 1-1.061-1.06l1.06-1.061a.75.75 0 0 1 1.061 0ZM8 0a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V.75A.75.75 0 0 1 8 0ZM3 8a.75.75 0 0 1-.75.75H.75a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 3 8Zm13 0a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 16 8Zm-8 5a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 8 13Zm3.536-1.464a.75.75 0 0 1 1.06 0l1.061 1.06a.75.75 0 0 1-1.06 1.061l-1.061-1.06a.75.75 0 0 1 0-1.061ZM2.343 2.343a.75.75 0 0 1 1.061 0l1.06 1.061a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018l-1.06-1.06a.75.75 0 0 1 0-1.06Z"></path></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <h1>Moissonnage des guides LibGuides</h1>
+
+  <form class="boite" id="formulaire">
+    <div class="entete"><h2>Sites à moissonner</h2></div>
+    <div class="contenu champs">
+      <div>
+        <label for="sites">Adresses des sites LibGuides</label>
+        <textarea id="sites" placeholder="boite-outils.bib.umontreal.ca&#10;libguides.utk.edu"></textarea>
+        <p class="discret">Une adresse par ligne.</p>
+      </div>
+      <div class="options">
+        <div>
+          <label for="type">Guides</label>
+          <select id="type">
+            <option value="">Tous les guides</option>
+            <option value="3">Guides par discipline seulement</option>
+          </select>
+        </div>
+        <div>
+          <label for="limite">Nombre maximal de guides par site</label>
+          <input id="limite" type="number" min="1" placeholder="Aucune limite">
+          <p class="discret">Pour un test rapide, par exemple 3.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="principal" id="lancer">Lancer le moissonnage</button>
+        <button type="button" id="arreter" disabled>Arrêter</button>
+      </div>
+      <p id="message" hidden></p>
+    </div>
+  </form>
+
+  <section class="boite">
+    <div class="entete"><h2>Progression</h2><span class="etiquette" id="statut">En attente</span></div>
+    <div class="contenu">
+      <dl class="compteurs">
+        <div><dt>Guides</dt><dd id="n-guides">0</dd></div>
+        <div><dt>Pages</dt><dd id="n-pages">0</dd></div>
+        <div><dt>Liens</dt><dd id="n-liens">0</dd></div>
+        <div><dt>Erreurs</dt><dd id="n-erreurs">0</dd></div>
+        <div><dt>Temps restant estimé</dt><dd id="n-temps">–</dd></div>
+      </dl>
+      <div class="barre" role="progressbar" aria-label="Progression"><div id="barre"></div></div>
+      <pre id="journal">Aucun moissonnage lancé.</pre>
+    </div>
+  </section>
+
+  <section class="boite">
+    <div class="entete"><h2>Résultats</h2></div>
+    <div class="contenu">
+      <ul id="fichiers"><li class="discret">Aucun résultat pour le moment.</li></ul>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="rangee">
+    <p><strong>Moissonnage LibGuides</strong> · Un outil libre des Bibliothèques de l'Université de Montréal</p>
+    <ul>
+      <li><a href="https://github.com/bibudem/moissonnage_libguides">Code source</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const DESCRIPTIONS = {
+    "guides.csv": "Un guide par ligne : adresse, site, titre, identifiant.",
+    "pages.csv": "Une page par ligne, avec sa page parente (sous-pages).",
+    "liens.csv": "Un lien cité par ligne, avec son guide et sa page.",
+    "resultats.json": "Toute la hiérarchie : site, guides, pages, liens.",
+  };
+
+  $("theme").addEventListener("click", () => {
+    const sombre = document.documentElement.dataset.theme === "sombre";
+    try { localStorage.setItem(CLE_THEME, sombre ? "clair" : "sombre"); } catch {}
+    appliquerTheme();
+  });
+  appliquerTheme();
+
+  function afficherMessage(texte) {
+    $("message").textContent = texte || "";
+    $("message").hidden = !texte;
+  }
+
+  $("formulaire").addEventListener("submit", async (evenement) => {
+    evenement.preventDefault();
+    afficherMessage("");
+    const demande = {
+      sites: $("sites").value.split("\n"),
+      type: $("type").value ? Number($("type").value) : null,
+      limite: $("limite").value ? Number($("limite").value) : null,
+    };
+    const reponse = await fetch("/lancer", { method: "POST", body: JSON.stringify(demande) });
+    const resultat = await reponse.json();
+    if (!reponse.ok) afficherMessage(resultat.erreur);
+    actualiser();
+  });
+
+  $("arreter").addEventListener("click", () => fetch("/arreter", { method: "POST" }));
+
+  async function actualiser() {
+    let donnees;
+    try { donnees = await (await fetch("/etat")).json(); }
+    catch { $("statut").textContent = "Programme fermé"; $("statut").className = "etiquette alerte"; return; }
+    const c = donnees.compteurs || {};
+    $("n-guides").textContent = c.guides ? `${c.guides_faits} / ${c.guides}` : "0";
+    $("n-pages").textContent = c.pages ? `${c.pages_faites} / ${c.pages}` : "0";
+    $("n-liens").textContent = (c.liens || 0).toLocaleString("fr-CA");
+    $("n-erreurs").textContent = c.erreurs || 0;
+    $("n-temps").textContent = donnees.en_cours && c.minutes_restantes !== undefined ? `${c.minutes_restantes} min` : "–";
+    const total = (c.guides || 0) + (c.pages || 0);
+    $("barre").style.width = total ? `${100 * ((c.guides_faits || 0) + (c.pages_faites || 0)) / total}%` : "0";
+
+    $("statut").textContent = donnees.en_cours ? "En cours" : donnees.termine ? "Terminée" : "En attente";
+    $("statut").className = "etiquette" + (donnees.termine && !donnees.en_cours ? " succes" : "");
+    $("lancer").disabled = donnees.en_cours;
+    $("arreter").disabled = !donnees.en_cours;
+
+    if (donnees.messages.length) {
+      const journal = $("journal");
+      const enBas = journal.scrollTop + journal.clientHeight >= journal.scrollHeight - 4;
+      journal.textContent = donnees.messages.join("\n");
+      if (enBas) journal.scrollTop = journal.scrollHeight;
+    }
+    if (donnees.fichiers.length && !donnees.en_cours) {
+      $("fichiers").innerHTML = donnees.fichiers.map((nom) =>
+        `<li><a href="/resultats/${nom}" download>${nom}</a> <span class="discret">${DESCRIPTIONS[nom] || ""}</span></li>`).join("");
+    }
+  }
+
+  actualiser();
+  setInterval(actualiser, 2000);
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-"""Collecte complète d'un ou plusieurs sites LibGuides : guides, pages, sous-pages et liens."""
+"""Moissonnage d'un ou de plusieurs sites LibGuides : guides, pages, sous-pages et liens."""
 
 import argparse
 import time
@@ -12,17 +12,28 @@ import stockage
 DOSSIER_RESULTATS = Path(__file__).resolve().parent.parent / "resultats"
 
 
+class Interruption(BaseException):
+    """Arrêt demandé par l'utilisateur. Hérite de BaseException pour ne pas être
+    confondue avec une erreur de guide ou de page (except Exception ne l'attrape pas)."""
+
+
 class Rythme:
     """Fait attendre le délai demandé entre deux requêtes au même site."""
 
-    def __init__(self, delai):
+    def __init__(self, delai, arret=None):
         self.delai = delai
+        self.arret = arret  # threading.Event, ou None
         self.derniere = 0.0
 
     def attendre(self):
-        reste = self.delai - (time.monotonic() - self.derniere)
-        if reste > 0:
-            time.sleep(reste)
+        fin = self.derniere + self.delai
+        while True:
+            if self.arret is not None and self.arret.is_set():
+                raise Interruption()
+            reste = fin - time.monotonic()
+            if reste <= 0:
+                break
+            time.sleep(min(reste, 0.5))
         self.derniere = time.monotonic()
 
 
@@ -38,11 +49,11 @@ def pages_a_faire(base, site):
         "WHERE guides.site = ? AND pages.etat = 'a_faire'", (site,)).fetchall()
 
 
-def collecter_site(base, site, limite=None, type_de_guide=None, signaler=print):
-    """Collecte un site. Reprend là où une collecte précédente s'est arrêtée."""
+def moissonner_site(base, site, limite=None, type_de_guide=None, signaler=print, arret=None):
+    """Moissonne un site. Reprend là où un moissonnage précédent s'est arrêté."""
     site = normaliser(site)
     regles = robots.analyser(robots.telecharger(site))
-    rythme = Rythme(robots.delai(regles))
+    rythme = Rythme(robots.delai(regles), arret)
     signaler(f"{site} : délai de {rythme.delai} secondes entre deux requêtes.")
 
     # 1. Liste des guides, par l'API (seulement au premier passage).
@@ -107,14 +118,14 @@ def exporter(base, dossier=DOSSIER_RESULTATS):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Collecte des guides LibGuides.")
+    parser = argparse.ArgumentParser(description="Moissonnage des guides LibGuides.")
     parser.add_argument("sites", nargs="+", help="Adresses des sites LibGuides")
     parser.add_argument("--limite", type=int, help="Nombre maximal de guides par site (pour un test)")
     parser.add_argument("--type", type=int, dest="type_de_guide", help="Type de guide (3 = par discipline)")
     args = parser.parse_args()
-    base = stockage.ouvrir(DOSSIER_RESULTATS / "collecte.sqlite")
+    base = stockage.ouvrir(DOSSIER_RESULTATS / "moissonnage.sqlite")
     for site in args.sites:
-        collecter_site(base, site, args.limite, args.type_de_guide)
+        moissonner_site(base, site, args.limite, args.type_de_guide)
     exporter(base)
     print(f"Résultats dans {DOSSIER_RESULTATS}")
 
