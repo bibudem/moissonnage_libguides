@@ -57,14 +57,13 @@ jobs:
           name: Moissonnage-de-LibGuides-Windows
           path: dist/moissonnage_libguides.exe
 
-      # Version publiée (étiquette v…) : le .exe est joint à la page « Releases »,
-      # où il se télécharge sans compte GitHub. Avec les versions immuables, le fichier
-      # doit être joint au brouillon, avant la publication.
-      - name: Créer la version en brouillon, joindre le .exe, puis publier
+      # Étiquette v… : la version est créée en brouillon, avec le .exe.
+      # La signature et la publication se font ensuite sur le Mac de l'auteur :
+      # outils/signer_version.sh v…  (la clé de signature ne quitte pas ce Mac).
+      - name: Créer la version en brouillon et joindre le .exe
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${{ github.ref_name }}" --draft --title "${{ github.ref_name }}" --generate-notes
           gh release upload "${{ github.ref_name }}" "dist/moissonnage_libguides.exe"
-          gh release edit "${{ github.ref_name }}" --draft=false

@@ -158,12 +158,31 @@ L'option `--limite` fixe le nombre de guides par site.
 
 GitHub Actions construit `moissonnage_libguides.exe` avec PyInstaller, à chaque étiquette de version (`v1.0.0`, par exemple). La construction teste le démarrage du programme, produit une attestation de provenance, puis joint le fichier à la page « Releases ». Le fichier `.github/workflows/windows.yml` décrit ces étapes.
 
-Les versions publiées sont immuables : leurs fichiers et leur étiquette ne changent plus après la publication. Pour vérifier qu'un fichier téléchargé est authentique, utiliser GitHub CLI :
+Les versions publiées sont immuables : leurs fichiers et leur étiquette ne changent plus après la publication.
+
+### Signature
+
+Chaque version publiée contient la signature du fichier `.exe` (`moissonnage_libguides.exe.sig`). La signature prouve que le fichier vient de l'auteur. Les clés publiques qui la vérifient sont dans le dossier `cles-publiques`.
+
+Pour vérifier un fichier téléchargé, placer le `.exe` et sa signature dans le même dossier, puis lancer :
 
 ```
-gh release verify-asset v0.1.0 moissonnage_libguides.exe --repo bibudem/moissonnage_libguides
+openssl dgst -sha256 -verify cles-publiques/NOM-DU-MAC.pem -signature moissonnage_libguides.exe.sig moissonnage_libguides.exe
+```
+
+Le message « Verified OK » confirme la signature. La commande `openssl` est présente sous macOS et dans Git pour Windows.
+
+L'attestation de provenance se vérifie avec GitHub CLI :
+
+```
 gh attestation verify moissonnage_libguides.exe --repo bibudem/moissonnage_libguides
 ```
+
+### Publication d'une version
+
+1. Créer une étiquette de version et l'envoyer : `git tag v0.1.0`, puis `git push origin v0.1.0`.
+2. Attendre la fin de la construction, dans l'onglet **Actions** du répertoire GitHub. La version apparaît en brouillon dans la page « Releases ».
+3. Sur le Mac de l'auteur, lancer `outils/signer_version.sh v0.1.0`. Le script signe le `.exe`, vérifie la signature, la joint au brouillon, puis publie la version après confirmation.
 
 ## Licence
 
