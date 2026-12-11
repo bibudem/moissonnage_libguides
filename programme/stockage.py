@@ -1,6 +1,7 @@
 """Enregistrement des résultats dans une base SQLite, et export en CSV et en JSON."""
 
 import csv
+import html
 import json
 import sqlite3
 from pathlib import Path
@@ -10,7 +11,7 @@ CREATE TABLE IF NOT EXISTS sites (
     adresse TEXT PRIMARY KEY, site_id TEXT, serveur TEXT, delai REAL);
 CREATE TABLE IF NOT EXISTS guides (
     adresse TEXT PRIMARY KEY, site TEXT, titre TEXT, guide_id TEXT,
-    etat TEXT DEFAULT 'a_faire');
+    etat TEXT DEFAULT 'a_faire', type_de_guide TEXT);
 CREATE TABLE IF NOT EXISTS pages (
     guide TEXT, page_id TEXT, titre TEXT, parent_id TEXT, adresse TEXT,
     etat TEXT DEFAULT 'a_faire', PRIMARY KEY (guide, page_id));
@@ -26,6 +27,10 @@ def ouvrir(chemin):
     base = sqlite3.connect(chemin)
     base.row_factory = sqlite3.Row
     base.executescript(SCHEMA)
+    # Base créée par une version précédente : ajouter la colonne manquante.
+    colonnes = [c[1] for c in base.execute("PRAGMA table_info(guides)")]
+    if "type_de_guide" not in colonnes:
+        base.execute("ALTER TABLE guides ADD COLUMN type_de_guide TEXT")
     return base
 
 
@@ -37,8 +42,8 @@ def ajouter_site(base, adresse, site_id, serveur, delai):
 
 def ajouter_guides(base, site, guides):
     """Ajoute les guides d'un site; ceux déjà présents sont ignorés."""
-    base.executemany("INSERT OR IGNORE INTO guides (adresse, site, titre) VALUES (?, ?, ?)",
-                     [(g["adresse"], site, g["titre"]) for g in guides])
+    base.executemany("INSERT OR IGNORE INTO guides (adresse, site, titre, type_de_guide) VALUES (?, ?, ?, ?)",
+                     [(g["adresse"], site, g["titre"], g.get("type_de_guide")) for g in guides])
     base.commit()
 
 
@@ -87,8 +92,8 @@ def exporter_csv(base, dossier):
             ecrivain.writerows(curseur.fetchall())
 
 
-def exporter_json(base, chemin):
-    """Écrit la hiérarchie site > guides > pages > liens dans un seul fichier JSON."""
+def hierarchie(base):
+    """Reconstruit la hiérarchie site > guides > pages > liens. Source commune des exports."""
     resultat = []
     for site in base.execute("SELECT * FROM sites"):
         site = dict(site)
@@ -104,4 +109,99 @@ def exporter_json(base, chemin):
                 guide["pages"].append(page)
             site["guides"].append(guide)
         resultat.append(site)
-    Path(chemin).write_text(json.dumps(resultat, ensure_ascii=False, indent=2), encoding="utf-8")
+    return resultat
+
+
+def exporter_json(base, chemin):
+    """Écrit la hiérarchie dans un seul fichier JSON."""
+    Path(chemin).write_text(json.dumps(hierarchie(base), ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def _nombre(n, mot):
+    """« 1 page », « 6 pages »."""
+    return f"{n} {mot}{'s' if n > 1 else ''}"
+
+
+def _contenu(*parties):
+    """« 2 sous-pages, 14 liens » (les parties nulles sont omises)."""
+    return ", ".join(_nombre(n, mot) for n, mot in parties if n)
+
+
+def _arbre(sites):
+    """Parcourt la hiérarchie et produit des nœuds (niveau, titre, adresse, type, contenu)."""
+    for site in sites:
+        yield 0, site["adresse"], site["adresse"], "Site", _nombre(len(site["guides"]), "guide")
+        for guide in site["guides"]:
+            yield (1, guide["titre"], guide["adresse"], guide.get("type_de_guide") or "Guide",
+                   _nombre(len(guide["pages"]), "page"))
+            yield from _pages(guide["pages"], None, 2)
+
+
+def _pages(pages, parent, niveau):
+    for page in [p for p in pages if p["parent_id"] == parent]:
+        sous_pages = [p for p in pages if p["parent_id"] == page["page_id"]]
+        yield (niveau, page["titre"], page["adresse"], "Sous-page" if parent else "Page",
+               _contenu((len(sous_pages), "sous-page"), (len(page["liens"]), "lien")))
+        yield from _pages(pages, page["page_id"], niveau + 1)
+        for lien in page["liens"]:
+            yield niveau + 1, lien["texte"] or lien["adresse"], lien["adresse"], "Lien", ""
+
+
+def exporter_markdown(base, chemin):
+    """Écrit la structure sous forme de liste à puces indentée (structure.md)."""
+    lignes = ["# Structure des guides LibGuides", ""]
+    for niveau, titre, adresse, type_, contenu in _arbre(hierarchie(base)):
+        titre = titre.replace("[", "\\[").replace("]", "\\]")
+        details = type_ + (f", {contenu}" if contenu else "")
+        # Adresse entre chevrons : les parenthèses qu'elle contient ne coupent pas le lien (norme CommonMark).
+        lignes.append(f"{'  ' * niveau}- [{titre}](<{adresse}>) ({details})")
+    Path(chemin).write_text("\n".join(lignes) + "\n", encoding="utf-8")
+
+
+GABARIT_HTML = """<!DOCTYPE html>
+<html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structure des guides LibGuides</title>
+<style>
+  :root {{ color-scheme: light dark; --fond: #ffffff; --bordure: #d1d9e0; --texte: #1f2328; --discret: #59636e; --lien: #0969da; }}
+  @media (prefers-color-scheme: dark) {{ :root {{ --fond: #0d1117; --bordure: #3d444d; --texte: #f0f6fc; --discret: #9198a1; --lien: #4493f8; }} }}
+  body {{ max-width: 1280px; margin: 0 auto; padding: 24px; background: var(--fond); color: var(--texte);
+         font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }}
+  h1 {{ font-size: 20px; font-weight: 600; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--bordure); }}
+  a {{ color: var(--texte); text-decoration: none; }} a:hover {{ color: var(--lien); text-decoration: underline; }}
+  .ligne, .colonnes {{ display: flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px; }}
+  .colonnes {{ color: var(--discret); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--bordure); margin-bottom: 8px; }}
+  .colonnes span:first-child {{ padding-left: 20px; }}
+  .titre {{ flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+  .type {{ flex: none; width: 136px; color: var(--discret); font-size: 12px; }}
+  .contenu {{ flex: none; width: 160px; text-align: right; color: var(--discret); font-size: 12px; }}
+  summary {{ list-style: none; cursor: pointer; }} summary::-webkit-details-marker {{ display: none; }}
+  summary .ligne::before, .feuille::before {{ content: ""; flex: none; width: 16px; height: 16px; }}
+  summary .ligne::before {{ background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237d8590' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E") no-repeat center; transition: transform 0.1s; }}
+  details[open] > summary .ligne::before {{ transform: rotate(90deg); }}
+  .enfants {{ margin-left: 11px; padding-left: 8px; border-left: 1px solid var(--bordure); }}
+</style></head><body>
+<h1>Structure des guides LibGuides</h1>
+<div class="colonnes"><span class="titre">Titre</span><span class="type">Type</span><span class="contenu">Contenu</span></div>
+{arbre}
+</body></html>"""
+
+
+def exporter_html(base, chemin):
+    """Écrit la structure dans une page HTML autonome, dépliable sans JavaScript (structure.html)."""
+    noeuds = list(_arbre(hierarchie(base)))
+    sortie, pile = [], []
+    for i, (niveau, titre, adresse, type_, contenu) in enumerate(noeuds):
+        while pile and pile[-1] >= niveau:  # fermer les niveaux terminés
+            pile.pop()
+            sortie.append("</div></details>")
+        ligne = (f'<a class="titre" href="{html.escape(adresse)}" title="{html.escape(titre)}">{html.escape(titre)}</a>'
+                 f'<span class="type">{type_}</span><span class="contenu">{contenu}</span>')
+        a_des_enfants = i + 1 < len(noeuds) and noeuds[i + 1][0] > niveau
+        if a_des_enfants:
+            ouvert = " open" if niveau == 0 else ""
+            sortie.append(f'<details{ouvert}><summary><div class="ligne">{ligne}</div></summary><div class="enfants">')
+            pile.append(niveau)
+        else:
+            sortie.append(f'<div class="ligne feuille">{ligne}</div>')
+    sortie.extend("</div></details>" for _ in pile)
+    Path(chemin).write_text(GABARIT_HTML.format(arbre="\n".join(sortie)), encoding="utf-8")

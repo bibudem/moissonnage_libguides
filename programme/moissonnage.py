@@ -49,25 +49,31 @@ def pages_a_faire(base, site):
         "WHERE guides.site = ? AND pages.etat = 'a_faire'", (site,)).fetchall()
 
 
-def moissonner_site(base, site, limite=None, type_de_guide=None, signaler=print, arret=None):
+def moissonner_site(base, site, limite=None, signaler=print, arret=None):
     """Moissonne un site. Reprend là où un moissonnage précédent s'est arrêté."""
     site = normaliser(site)
     regles = robots.analyser(robots.telecharger(site))
     rythme = Rythme(robots.delai(regles), arret)
     signaler(f"{site} : délai de {rythme.delai} secondes entre deux requêtes.")
 
-    # 1. Liste des guides, par l'API (seulement au premier passage).
-    if not base.execute("SELECT 1 FROM sites WHERE adresse = ?", (site,)).fetchone():
-        rythme.attendre()
-        site_id = api.identifiant_du_site(api.lire(site + "/"))
-        if not site_id:
-            raise RuntimeError(f"Identifiant LibGuides introuvable pour {site}.")
-        serveur, liste = api.liste_des_guides(site_id, type_de_guide)
-        if limite:
-            liste = liste[:limite]
-        stockage.ajouter_site(base, site, site_id, serveur, rythme.delai)
-        stockage.ajouter_guides(base, site, liste)
-        signaler(f"{site} : {len(liste)} guides trouvés.")
+    # 1. Liste des guides, par l'API, à chaque lancement. Les guides déjà enregistrés
+    #    sont ignorés : un moissonnage complet après un essai ajoute les guides restants.
+    rythme.attendre()
+    site_id = api.identifiant_du_site(api.lire(site + "/"))
+    if not site_id:
+        raise RuntimeError(f"Identifiant LibGuides introuvable pour {site}.")
+    serveur, liste = api.liste_des_guides(site_id)
+    if limite:
+        liste = liste[:limite]
+    types = api.types_des_guides(site_id)
+    for guide in liste:
+        guide["type_de_guide"] = types.get(guide["adresse"])
+    stockage.ajouter_site(base, site, site_id, serveur, rythme.delai)
+    deja = base.execute("SELECT count(*) FROM guides WHERE site = ?", (site,)).fetchone()[0]
+    stockage.ajouter_guides(base, site, liste)
+    nouveaux = base.execute("SELECT count(*) FROM guides WHERE site = ?", (site,)).fetchone()[0] - deja
+    pluriel = lambda n: "s" if n > 1 else ""
+    signaler(f"{site} : {len(liste)} guide{pluriel(len(liste))}, dont {nouveaux} nouveau{'x' if nouveaux > 1 else ''}.")
 
     # 2. Page d'accueil de chaque guide : liste des pages et liens de la première page.
     restants = base.execute("SELECT * FROM guides WHERE site = ? AND etat = 'a_faire'", (site,)).fetchall()
@@ -114,18 +120,19 @@ def moissonner_site(base, site, limite=None, type_de_guide=None, signaler=print,
 
 def exporter(base, dossier=DOSSIER_RESULTATS):
     stockage.exporter_csv(base, dossier)
-    stockage.exporter_json(base, Path(dossier) / "resultats.json")
+    stockage.exporter_json(base, Path(dossier) / "structure.json")
+    stockage.exporter_html(base, Path(dossier) / "structure.html")
+    stockage.exporter_markdown(base, Path(dossier) / "structure.md")
 
 
 def main():
     parser = argparse.ArgumentParser(description="Moissonnage des guides LibGuides.")
     parser.add_argument("sites", nargs="+", help="Adresses des sites LibGuides")
     parser.add_argument("--limite", type=int, help="Nombre maximal de guides par site (pour un test)")
-    parser.add_argument("--type", type=int, dest="type_de_guide", help="Type de guide (3 = par discipline)")
     args = parser.parse_args()
     base = stockage.ouvrir(DOSSIER_RESULTATS / "moissonnage.sqlite")
     for site in args.sites:
-        moissonner_site(base, site, args.limite, args.type_de_guide)
+        moissonner_site(base, site, args.limite)
     exporter(base)
     print(f"Résultats dans {DOSSIER_RESULTATS}")
 

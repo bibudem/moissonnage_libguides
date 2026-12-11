@@ -8,14 +8,17 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import documents
 import moissonnage
 import stockage
 
 DOSSIER_INTERFACE = Path(__file__).resolve().parent / "interface"
 BASE = moissonnage.DOSSIER_RESULTATS / "moissonnage.sqlite"
-FICHIERS_RESULTATS = ["guides.csv", "pages.csv", "liens.csv", "resultats.json"]
+# Tableaux, puis la structure dans trois formats.
+FICHIERS_RESULTATS = ["guides.csv", "pages.csv", "liens.csv", "structure.json", "structure.html", "structure.md"]
 TYPES_MIME = {".html": "text/html; charset=utf-8", ".svg": "image/svg+xml",
-              ".csv": "text/csv; charset=utf-8", ".json": "application/json; charset=utf-8"}
+              ".csv": "text/csv; charset=utf-8", ".json": "application/json; charset=utf-8",
+              ".md": "text/markdown; charset=utf-8"}
 
 # État partagé entre le fil de moissonnage et les requêtes de l'interface.
 etat = {"en_cours": False, "termine": False, "messages": deque(maxlen=200)}
@@ -48,13 +51,13 @@ def compteurs():
     return resultat
 
 
-def moissonner(sites, type_de_guide, limite):
+def moissonner(sites, limite):
     """Exécuté dans un fil séparé : moissonne chaque site, puis exporte les résultats."""
     base = stockage.ouvrir(BASE)
     try:
         for site in sites:
             try:
-                moissonnage.moissonner_site(base, site, limite, type_de_guide, signaler, arret)
+                moissonnage.moissonner_site(base, site, limite, signaler, arret)
             except moissonnage.Interruption:
                 raise
             except Exception as erreur:
@@ -77,6 +80,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
     def _envoyer(self, code, contenu, type_mime, nom_fichier=None):
         self.send_response(code)
         self.send_header("Content-Type", type_mime)
+        self.send_header("Cache-Control", "no-store")  # toujours la version actuelle des fichiers
         if nom_fichier:
             self.send_header("Content-Disposition", f'attachment; filename="{nom_fichier}"')
         self.end_headers()
@@ -94,10 +98,17 @@ class Gestionnaire(BaseHTTPRequestHandler):
             return self._json({"en_cours": etat["en_cours"], "termine": etat["termine"],
                                "messages": list(etat["messages"]), "compteurs": compteurs(),
                                "fichiers": fichiers})
+        if chemin.startswith("/documents/"):
+            contenu = documents.page(chemin[11:])
+            if contenu:
+                return self._envoyer(200, contenu.encode(), TYPES_MIME[".html"])
         if chemin.startswith("/resultats/") and chemin[11:] in FICHIERS_RESULTATS:
             fichier = moissonnage.DOSSIER_RESULTATS / chemin[11:]
             if fichier.exists():
-                return self._envoyer(200, fichier.read_bytes(), TYPES_MIME[fichier.suffix], fichier.name)
+                # Nom téléchargé précédé de la date du fichier (AAAA-MM-JJ, norme ISO 8601),
+                # pour distinguer les moissonnages dans le dossier Téléchargements.
+                date = datetime.fromtimestamp(fichier.stat().st_mtime).strftime("%Y-%m-%d")
+                return self._envoyer(200, fichier.read_bytes(), TYPES_MIME[fichier.suffix], f"{date}_{fichier.name}")
         fichier = DOSSIER_INTERFACE / chemin.lstrip("/")
         if fichier.parent == DOSSIER_INTERFACE and fichier.is_file():
             return self._envoyer(200, fichier.read_bytes(), TYPES_MIME.get(fichier.suffix, "text/plain"))
@@ -115,7 +126,15 @@ class Gestionnaire(BaseHTTPRequestHandler):
             arret.clear()
             etat.update(en_cours=True, termine=False)
             threading.Thread(target=moissonner, daemon=True,
-                             args=(sites, demande.get("type"), demande.get("limite"))).start()
+                             args=(sites, demande.get("limite"))).start()
+            return self._json({"ok": True})
+        if self.path == "/effacer":
+            if etat["en_cours"]:
+                return self._json({"erreur": "Arrêter le moissonnage avant d'effacer les résultats."}, 409)
+            for nom in ["moissonnage.sqlite", "resultats.json", *FICHIERS_RESULTATS]:  # resultats.json : ancien nom
+                (moissonnage.DOSSIER_RESULTATS / nom).unlink(missing_ok=True)
+            etat["messages"].clear()
+            etat["termine"] = False
             return self._json({"ok": True})
         if self.path == "/arreter":
             arret.set()
@@ -124,6 +143,11 @@ class Gestionnaire(BaseHTTPRequestHandler):
 
 
 def main(port=8765):
+    # Résultats existants : refaire les exports, pour qu'ils suivent la version actuelle du programme.
+    if BASE.exists():
+        base = stockage.ouvrir(BASE)
+        moissonnage.exporter(base)
+        base.close()
     # Si le port est occupé, essayer les suivants.
     for essai in range(port, port + 20):
         try:

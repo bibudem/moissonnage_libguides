@@ -11,6 +11,11 @@ from robots import AGENT
 # Seuls lgapi-us et lgapi-ca ont été vérifiés.
 SERVEURS = ["lgapi-us.libapps.com", "lgapi-ca.libapps.com"]
 
+# Types de guide de LibGuides, par numéro. Le 3 (Subject Guide) est documenté par
+# Hennesy et Adams (2021); les autres sont déduits des titres des guides de chaque type.
+TYPES_DE_GUIDE = {1: "Guide général", 2: "Guide de cours", 3: "Guide disciplinaire",
+                  4: "Guide thématique", 5: "Guide interne"}
+
 # Une entrée de la liste renvoyée par l'API : <li><a href=\"ADRESSE\" ...>TITRE<i ...
 MOTIF_GUIDE = re.compile(r'<li><a href=\\"(.*?)\\"[^>]*>(.*?)<i ')
 
@@ -58,3 +63,13 @@ def liste_des_guides(site_id, type_de_guide=None):
             continue
         return serveur, analyser_liste(texte)
     raise RuntimeError(f"Aucun serveur de l'API ne connaît le site {site_id}.")
+
+
+def types_des_guides(site_id):
+    """Retourne le type de chaque guide, par adresse : une requête à l'API par type."""
+    types = {}
+    for numero, nom in TYPES_DE_GUIDE.items():
+        _, guides = liste_des_guides(site_id, numero)
+        for guide in guides:
+            types[guide["adresse"]] = nom
+    return types

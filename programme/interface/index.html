@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moissonnage LibGuides</title>
+<title>Moissonnage de LibGuides</title>
 <script>
   // Thème : le choix conservé dans le navigateur, sinon le réglage de l'appareil.
   const CLE_THEME = "moissonnage_libguides_theme";
@@ -43,8 +43,12 @@
          font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
   .rangee, main { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
   main { padding-top: 24px; padding-bottom: 48px; min-height: calc(100vh - 160px); }
-  h1 { font-size: 24px; font-weight: 600; line-height: 1.25; margin: 0 0 24px; padding-bottom: 8px; border-bottom: 1px solid var(--bordure); }
-  h2 { font-size: 16px; font-weight: 600; margin: 0; }
+  h2, h3 { font-size: 16px; font-weight: 600; margin: 0; }
+  /* Titre de section, à la manière du composant Subhead de Primer. */
+  .sous-titre { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px;
+    padding-bottom: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--bordure); }
+  .sous-titre h2 { font-size: 20px; }
+  .section + .section { margin-top: 40px; }
   p { margin: 0; }
   a { color: var(--lien); text-decoration: none; }
   a:hover { text-decoration: underline; }
@@ -53,11 +57,24 @@
 
   select, input, button, textarea { height: 32px; padding: 0 12px; font: inherit; color: var(--texte);
     background: var(--fond); border: 1px solid var(--bordure); border-radius: 6px; }
-  textarea { width: 100%; height: auto; min-height: 112px; padding: 8px 12px; resize: vertical;
+  textarea { width: 100%; height: auto; min-height: 112px; max-height: calc(12 * 18px + 16px); field-sizing: content; padding: 8px 12px; resize: vertical;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
   button { background: var(--fond-discret); font-weight: 500; cursor: pointer; }
   button:disabled { cursor: default; opacity: 0.5; }
   .principal { background: var(--lien); border-color: var(--lien); color: var(--fond); }
+  /* Action destructive : texte rouge, fond rouge au survol (bouton « danger » de Primer). */
+  .danger { color: var(--alerte); }
+  /* Petite taille de bouton de Primer : 28 px de haut, texte de 12 px. */
+  .petit { height: 28px; padding: 0 8px; font-size: 12px; }
+  .danger:hover { background: var(--alerte); border-color: var(--alerte); color: var(--fond); }
+
+  /* Fenêtre de confirmation (composant Dialog de Primer). */
+  dialog { width: min(440px, calc(100vw - 32px)); padding: 0; color: var(--texte); background: var(--fond);
+    border: 1px solid var(--bordure); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+  .dialogue-entete { padding: 16px; border-bottom: 1px solid var(--bordure); }
+  .dialogue-corps { padding: 16px; }
+  .dialogue-pied { display: flex; justify-content: flex-end; gap: 8px; padding: 16px; border-top: 1px solid var(--bordure); }
   select { padding-right: 32px; appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237d8590' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 8px center; }
@@ -68,7 +85,7 @@
   .marques img { display: block; width: auto; height: 40px; }
   .marques .separateur { width: 1px; height: 32px; background: var(--bordure); }
   :root[data-theme="sombre"] .logo-clair, :root:not([data-theme="sombre"]) .logo-sombre { display: none; }
-  #outil { font-size: 16px; font-weight: 600; }
+  #outil { margin: 0; font-size: 16px; font-weight: 600; }
   .icone { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
     border-color: transparent; background: none; color: var(--texte-discret); }
   .icone:hover { background: var(--fond-discret); border-color: var(--bordure); }
@@ -88,10 +105,20 @@
   /* Formulaire : une étiquette au-dessus de chaque champ. */
   .champs { display: grid; gap: 16px; }
   .champs label { display: block; margin-bottom: 4px; font-weight: 600; }
-  .champs .discret { margin-top: 4px; }
-  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-  .options select, .options input { width: 100%; }
-  .actions { display: flex; gap: 8px; }
+  /* Case à cocher et champ imbriqué, décalé sous la case. */
+  .champs label.case { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+  .case input { width: 16px; height: 16px; margin: 0; padding: 0; }
+  .imbrique { margin-left: 24px; }
+  #bloc-limite { margin-top: 8px; }
+  /* Étiquette masquée à l'écran, lue par les lecteurs d'écran. */
+  .masque { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #limite { width: 6em; }
+  .legende { margin-top: 4px; color: var(--texte-discret); font-size: 12px; }
+  .obligatoire { color: var(--alerte); }
+  .validation { margin-top: 4px; color: var(--alerte); font-size: 12px; font-weight: 600; }
+  [aria-invalid="true"] { border-color: var(--alerte); }
+  /* Champs en lecture seule pendant le moissonnage. */
+  textarea[readonly], input[readonly] { background: var(--fond-discret); color: var(--texte-discret); }
 
   /* Progression : compteurs, barre, journal. */
   .compteurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 16px; }
@@ -99,6 +126,7 @@
   .compteurs dd { margin: 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .barre { height: 8px; border-radius: 6px; background: var(--fond-discret); border: 1px solid var(--bordure); overflow: hidden; margin-bottom: 16px; }
   .barre > div { height: 100%; width: 0; background: var(--serie-1); transition: width 0.3s; }
+  .intitule { margin-bottom: 4px; color: var(--texte-discret); font-size: 12px; }
   #journal { margin: 0; max-height: 240px; overflow-y: auto; padding: 8px 12px; background: var(--fond-discret);
     border: 1px solid var(--bordure); border-radius: 6px; font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     white-space: pre-wrap; }
@@ -107,7 +135,28 @@
   .etiquette.alerte { color: var(--alerte); background: var(--alerte-fond); border-color: var(--alerte-bordure); }
   #message { margin-top: 12px; padding: 8px 12px; border-radius: 6px; color: var(--alerte); background: var(--alerte-fond); border: 1px solid var(--alerte-bordure); }
 
-  #fichiers { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  #arbre, #arbre ul { list-style: none; margin: 0; padding: 0; }
+  #arbre ul { margin-left: 11px; padding-left: 8px; border-left: 1px solid var(--bordure); }
+  #arbre .noeud { display: flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px; border-radius: 6px; }
+  #arbre .noeud:hover { background: var(--fond-discret); }
+  #arbre .chevron { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px;
+    padding: 0; border: 0; background: none; color: var(--texte-discret); }
+  #arbre .chevron svg { width: 16px; height: 16px; transition: transform 0.1s; }
+  #arbre [aria-expanded="true"] > .noeud .chevron svg { transform: rotate(90deg); }
+  #arbre .espace { flex: none; width: 20px; }
+  #arbre .libelle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texte); }
+  #arbre a.libelle:hover { color: var(--lien); }
+  /* Arborescence : hauteur limitée, défilement interne, en-tête des colonnes toujours visible. */
+  .defilement { max-height: 70vh; overflow-y: auto; }
+  .colonnes { position: sticky; top: 0; z-index: 1; background: var(--fond); display: flex; gap: 4px; padding: 0 4px 8px; margin-bottom: 8px; border-bottom: 1px solid var(--bordure);
+    color: var(--texte-discret); font-size: 12px; font-weight: 600; }
+  .colonnes .col-titre { flex: 1; padding-left: 24px; }
+  .col-type { flex: none; width: 136px; color: var(--texte-discret); font-size: 12px; }
+  .col-contenu { flex: none; width: 160px; text-align: right; color: var(--texte-discret); font-size: 12px; font-variant-numeric: tabular-nums; }
+  /* Icône (Octicon « download ») devant le nom du fichier. */
+  #fichiers a { display: inline-flex; align-items: center; gap: 4px; }
+  .octicon { width: 16px; height: 16px; fill: currentColor; flex: none; }
+  #fichiers { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 24px; }
 </style>
 </head>
 <body>
@@ -119,7 +168,7 @@
         <img class="logo-sombre" src="logo-bib-blanc.svg" alt="Les bibliothèques, Université de Montréal">
       </a>
       <span class="separateur" aria-hidden="true"></span>
-      <span id="outil">Moissonnage LibGuides</span>
+      <h1 id="outil">Moissonnage de LibGuides</h1>
     </div>
     <button type="button" class="icone" id="theme">
       <svg class="lune" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.598 1.591a.749.749 0 0 1 .785-.175 7.001 7.001 0 1 1-8.967 8.967.75.75 0 0 1 .961-.96 5.5 5.5 0 0 0 7.046-7.046.75.75 0 0 1 .175-.786Zm1.616 1.945a7 7 0 0 1-7.678 7.678 5.499 5.499 0 1 0 7.678-7.678Z"></path></svg>
@@ -129,78 +178,93 @@
 </header>
 
 <main>
-  <h1>Moissonnage des guides LibGuides</h1>
-
-  <form class="boite" id="formulaire">
-    <div class="entete"><h2>Sites à moissonner</h2></div>
+  <section class="section" aria-labelledby="titre-parametres">
+  <div class="sous-titre"><h2 id="titre-parametres">Paramètres</h2></div>
+  <form class="boite" id="formulaire" novalidate>
     <div class="contenu champs">
       <div>
-        <label for="sites">Adresses des sites LibGuides</label>
-        <textarea id="sites" placeholder="boite-outils.bib.umontreal.ca&#10;libguides.utk.edu"></textarea>
-        <p class="discret">Une adresse par ligne.</p>
+        <label for="sites">Sites LibGuides <span class="obligatoire" aria-hidden="true">*</span></label>
+        <textarea id="sites" required aria-describedby="sites-legende sites-erreur" placeholder="boite-outils.bib.umontreal.ca&#10;libguides.utk.edu"></textarea>
+        <p class="legende" id="sites-legende">Inscrire une adresse par ligne</p>
+        <p class="validation" id="sites-erreur" hidden>Saisir au moins une adresse de site</p>
       </div>
-      <div class="options">
-        <div>
-          <label for="type">Guides</label>
-          <select id="type">
-            <option value="">Tous les guides</option>
-            <option value="3">Guides par discipline seulement</option>
-          </select>
-        </div>
-        <div>
-          <label for="limite">Nombre maximal de guides par site</label>
-          <input id="limite" type="number" min="1" placeholder="Aucune limite">
-          <p class="discret">Pour un test rapide, par exemple 3.</p>
+      <div>
+        <label class="case"><input type="checkbox" id="limiter" aria-describedby="limite-legende"> Limiter le nombre de guides par site</label>
+        <p class="legende imbrique" id="limite-legende">Les guides seront sélectionnés par ordre alphabétique</p>
+        <div class="imbrique" id="bloc-limite" hidden>
+          <label for="limite" class="masque">Nombre de guides par site</label>
+          <input id="limite" type="number" min="1" value="3">
         </div>
       </div>
-      <div class="actions">
-        <button type="submit" class="principal" id="lancer">Lancer le moissonnage</button>
-        <button type="button" id="arreter" disabled>Arrêter</button>
+      <div>
+        <button type="submit" class="principal" id="lancer">Lancer</button>
+        <button type="button" id="arreter" hidden>Arrêter</button>
       </div>
       <p id="message" hidden></p>
     </div>
   </form>
+  </section>
 
-  <section class="boite">
-    <div class="entete"><h2>Progression</h2><span class="etiquette" id="statut">En attente</span></div>
+  <section class="section" id="resultats" aria-labelledby="titre-resultats" hidden>
+  <div class="sous-titre"><h2 id="titre-resultats">Résultats</h2><button type="button" class="danger petit" id="effacer">Effacer les résultats</button></div>
+
+  <section class="boite" id="progression" hidden>
+    <div class="entete"><h3>Progression</h3><span class="etiquette" id="statut"></span></div>
     <div class="contenu">
       <dl class="compteurs">
-        <div><dt>Guides</dt><dd id="n-guides">0</dd></div>
-        <div><dt>Pages</dt><dd id="n-pages">0</dd></div>
-        <div><dt>Liens</dt><dd id="n-liens">0</dd></div>
-        <div><dt>Erreurs</dt><dd id="n-erreurs">0</dd></div>
-        <div><dt>Temps restant estimé</dt><dd id="n-temps">–</dd></div>
+        <div><dt>Guides</dt><dd id="n-guides"></dd></div>
+        <div><dt>Pages</dt><dd id="n-pages"></dd></div>
+        <div><dt>Liens</dt><dd id="n-liens"></dd></div>
+        <div id="bloc-erreurs" hidden><dt>Erreurs</dt><dd id="n-erreurs"></dd></div>
+        <div id="bloc-temps" hidden><dt>Temps restant</dt><dd id="n-temps"></dd></div>
       </dl>
-      <div class="barre" role="progressbar" aria-label="Progression"><div id="barre"></div></div>
-      <pre id="journal">Aucun moissonnage lancé.</pre>
+      <div class="barre" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="100" id="barre-conteneur"><div id="barre"></div></div>
+      <p class="intitule" id="journal-titre">Journal</p>
+      <pre id="journal" aria-labelledby="journal-titre" tabindex="0"></pre>
     </div>
   </section>
 
-  <section class="boite">
-    <div class="entete"><h2>Résultats</h2></div>
+  <section class="boite" id="telechargement" hidden>
+    <div class="entete"><h3>Fichiers</h3></div>
+    <div class="contenu"><ul id="fichiers"></ul></div>
+  </section>
+
+  <section class="boite" id="structure" hidden>
+    <div class="entete"><h3>Structure</h3></div>
     <div class="contenu">
-      <ul id="fichiers"><li class="discret">Aucun résultat pour le moment.</li></ul>
+      <div class="defilement">
+        <div class="colonnes" aria-hidden="true"><span class="col-titre">Titre</span><span class="col-type">Type</span><span class="col-contenu">Contenu</span></div>
+        <ul role="tree" id="arbre" aria-label="Structure des résultats"></ul>
+      </div>
     </div>
+  </section>
   </section>
 </main>
 
+<dialog id="confirmation" aria-labelledby="confirmation-titre">
+  <div class="dialogue-entete"><h2 id="confirmation-titre">Effacer les résultats?</h2></div>
+  <div class="dialogue-corps"><p>Les fichiers et la structure seront supprimés. Le prochain moissonnage recommencera au début, au lieu de reprendre le précédent.</p></div>
+  <div class="dialogue-pied">
+    <button type="button" id="annuler">Annuler</button>
+    <button type="button" class="danger" id="confirmer">Effacer</button>
+  </div>
+</dialog>
+
 <footer class="pied">
   <div class="rangee">
-    <p><strong>Moissonnage LibGuides</strong> · Un outil libre des Bibliothèques de l'Université de Montréal</p>
+    <p>Un outil libre des Bibliothèques de l'Université de Montréal</p>
     <ul>
+      <li><a href="/documents/README.md">Documentation</a></li>
       <li><a href="https://github.com/bibudem/moissonnage_libguides">Code source</a></li>
+      <li><a href="/documents/LICENSE">Licence MIT</a></li>
+      <li><a href="/documents/DECLARATION-IA.md">Utilisation de l'IA</a></li>
     </ul>
   </div>
 </footer>
 
 <script>
   const $ = (id) => document.getElementById(id);
-  const DESCRIPTIONS = {
-    "guides.csv": "Un guide par ligne : adresse, site, titre, identifiant.",
-    "pages.csv": "Une page par ligne, avec sa page parente (sous-pages).",
-    "liens.csv": "Un lien cité par ligne, avec son guide et sa page.",
-    "resultats.json": "Toute la hiérarchie : site, guides, pages, liens.",
-  };
+  let enCours = false;
 
   $("theme").addEventListener("click", () => {
     const sombre = document.documentElement.dataset.theme === "sombre";
@@ -217,47 +281,162 @@
   $("formulaire").addEventListener("submit", async (evenement) => {
     evenement.preventDefault();
     afficherMessage("");
-    const demande = {
-      sites: $("sites").value.split("\n"),
-      type: $("type").value ? Number($("type").value) : null,
-      limite: $("limite").value ? Number($("limite").value) : null,
-    };
-    const reponse = await fetch("/lancer", { method: "POST", body: JSON.stringify(demande) });
-    const resultat = await reponse.json();
-    if (!reponse.ok) afficherMessage(resultat.erreur);
+    const vide = !enCours && !$("sites").value.trim();
+    $("sites").setAttribute("aria-invalid", vide);
+    $("sites-erreur").hidden = !vide;
+    if (vide) { $("sites").focus(); return; }
+    {
+      const demande = {
+        sites: $("sites").value.split("\n"),
+        limite: $("limiter").checked && $("limite").value ? Number($("limite").value) : null,
+      };
+      const reponse = await fetch("/lancer", { method: "POST", body: JSON.stringify(demande) });
+      if (!reponse.ok) afficherMessage((await reponse.json()).erreur);
+    }
     actualiser();
   });
 
-  $("arreter").addEventListener("click", () => fetch("/arreter", { method: "POST" }));
+  // Effacement : confirmation dans une fenêtre, puis suppression par le serveur.
+  $("effacer").addEventListener("click", () => $("confirmation").showModal());
+  $("annuler").addEventListener("click", () => $("confirmation").close());
+  $("confirmer").addEventListener("click", async () => {
+    $("confirmation").close();
+    const reponse = await fetch("/effacer", { method: "POST" });
+    if (!reponse.ok) afficherMessage((await reponse.json()).erreur);
+    $("arbre").replaceChildren();
+    $("structure").hidden = true;
+    actualiser();
+  });
+
+  // Le champ du nombre n'apparaît que si la case est cochée (divulgation progressive de Primer).
+  $("limiter").addEventListener("change", () => {
+    $("bloc-limite").hidden = !$("limiter").checked;
+    if ($("limiter").checked) $("limite").focus();
+  });
+
+  $("arreter").addEventListener("click", async () => { await fetch("/arreter", { method: "POST" }); actualiser(); });
 
   async function actualiser() {
     let donnees;
     try { donnees = await (await fetch("/etat")).json(); }
-    catch { $("statut").textContent = "Programme fermé"; $("statut").className = "etiquette alerte"; return; }
+    catch { afficherMessage("Le programme est fermé. Le relancer pour continuer."); return; }
+    enCours = donnees.en_cours;
     const c = donnees.compteurs || {};
-    $("n-guides").textContent = c.guides ? `${c.guides_faits} / ${c.guides}` : "0";
-    $("n-pages").textContent = c.pages ? `${c.pages_faites} / ${c.pages}` : "0";
+
+    $("lancer").hidden = enCours;
+    $("arreter").hidden = !enCours;
+    $("effacer").hidden = enCours;
+    $("sites").readOnly = $("limite").readOnly = enCours;
+    $("limiter").disabled = enCours; // une case à cocher n'a pas de mode lecture seule
+
+    $("progression").hidden = !enCours && !donnees.messages.length;
+    $("statut").textContent = enCours ? "En cours" : donnees.termine ? "Terminé" : "Arrêté";
+    $("statut").className = "etiquette" + (!enCours && donnees.termine ? " succes" : "");
+    $("n-guides").textContent = `${c.guides_faits || 0} / ${c.guides || 0}`;
+    $("n-pages").textContent = `${c.pages_faites || 0} / ${c.pages || 0}`;
     $("n-liens").textContent = (c.liens || 0).toLocaleString("fr-CA");
-    $("n-erreurs").textContent = c.erreurs || 0;
-    $("n-temps").textContent = donnees.en_cours && c.minutes_restantes !== undefined ? `${c.minutes_restantes} min` : "–";
+    $("bloc-erreurs").hidden = !c.erreurs;
+    $("n-erreurs").textContent = c.erreurs;
+    $("bloc-temps").hidden = !enCours;
+    $("n-temps").textContent = `${c.minutes_restantes || 0} min`;
     const total = (c.guides || 0) + (c.pages || 0);
-    $("barre").style.width = total ? `${100 * ((c.guides_faits || 0) + (c.pages_faites || 0)) / total}%` : "0";
+    const pourcentage = total ? Math.round(100 * ((c.guides_faits || 0) + (c.pages_faites || 0)) / total) : 0;
+    $("barre").style.width = `${pourcentage}%`;
+    $("barre-conteneur").setAttribute("aria-valuenow", pourcentage);
 
-    $("statut").textContent = donnees.en_cours ? "En cours" : donnees.termine ? "Terminée" : "En attente";
-    $("statut").className = "etiquette" + (donnees.termine && !donnees.en_cours ? " succes" : "");
-    $("lancer").disabled = donnees.en_cours;
-    $("arreter").disabled = !donnees.en_cours;
+    const journal = $("journal");
+    const enBas = journal.scrollTop + journal.clientHeight >= journal.scrollHeight - 4;
+    journal.textContent = donnees.messages.join("\n");
+    if (enBas) journal.scrollTop = journal.scrollHeight;
 
-    if (donnees.messages.length) {
-      const journal = $("journal");
-      const enBas = journal.scrollTop + journal.clientHeight >= journal.scrollHeight - 4;
-      journal.textContent = donnees.messages.join("\n");
-      if (enBas) journal.scrollTop = journal.scrollHeight;
+    const afficher = !enCours && donnees.fichiers.includes("structure.json");
+    if (afficher && $("structure").hidden) chargerArbre();
+    $("structure").hidden = !afficher;
+    $("telechargement").hidden = enCours || !donnees.fichiers.length;
+    $("resultats").hidden = $("progression").hidden && $("telechargement").hidden && $("structure").hidden;
+    $("fichiers").innerHTML = donnees.fichiers.map((nom) => `<li><a href="/resultats/${nom}" download><svg class="octicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"></path><path d="M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06l1.97 1.969Z"></path></svg>${nom}</a></li>`).join("");
+  }
+
+  // Arborescence des résultats (consignes du composant TreeView de Primer).
+  // Le chevron déplie ou replie; le libellé ouvre la page; les enfants sont construits à l'ouverture.
+  const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function noeud({ libelle, adresse, type, contenu, enfants }) {
+    const li = document.createElement("li");
+    li.setAttribute("role", "treeitem");
+    const ligne = document.createElement("div");
+    ligne.className = "noeud";
+    if (enfants) {
+      li.setAttribute("aria-expanded", "false");
+      const bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.className = "chevron";
+      bouton.setAttribute("aria-label", "Déplier");
+      bouton.innerHTML = CHEVRON;
+      bouton.addEventListener("click", () => basculer(li, enfants));
+      ligne.append(bouton);
+    } else {
+      ligne.append(Object.assign(document.createElement("span"), { className: "espace" }));
     }
-    if (donnees.fichiers.length && !donnees.en_cours) {
-      $("fichiers").innerHTML = donnees.fichiers.map((nom) =>
-        `<li><a href="/resultats/${nom}" download>${nom}</a> <span class="discret">${DESCRIPTIONS[nom] || ""}</span></li>`).join("");
+    const texte = document.createElement(adresse ? "a" : "span");
+    texte.className = "libelle";
+    texte.textContent = libelle;
+    texte.title = libelle;
+    if (adresse) { texte.href = adresse; texte.target = "_blank"; texte.rel = "noopener"; }
+    ligne.append(texte);
+    ligne.append(Object.assign(document.createElement("span"), { className: "col-type", textContent: type }));
+    ligne.append(Object.assign(document.createElement("span"), { className: "col-contenu", textContent: contenu || "" }));
+    ligne.addEventListener("keydown", (e) => {
+      if (!enfants) return;
+      const ouvert = li.getAttribute("aria-expanded") === "true";
+      if ((e.key === "ArrowRight" && !ouvert) || (e.key === "ArrowLeft" && ouvert)) { e.preventDefault(); basculer(li, enfants); }
+    });
+    li.append(ligne);
+    return li;
+  }
+
+  function basculer(li, enfants) {
+    const ouvert = li.getAttribute("aria-expanded") === "true";
+    li.setAttribute("aria-expanded", String(!ouvert));
+    li.querySelector(".chevron").setAttribute("aria-label", ouvert ? "Déplier" : "Replier");
+    let groupe = li.querySelector(":scope > ul");
+    if (!groupe) {
+      groupe = document.createElement("ul");
+      groupe.setAttribute("role", "group");
+      groupe.append(...enfants().map(noeud));
+      li.append(groupe);
     }
+    groupe.hidden = ouvert;
+  }
+
+  // « 1 page », « 6 pages », « 2 sous-pages, 14 liens ».
+  const nombre = (n, mot) => `${n.toLocaleString("fr-CA")} ${mot}${n > 1 ? "s" : ""}`;
+  const resume = (...parties) => parties.filter(([n]) => n).map(([n, mot]) => nombre(n, mot)).join(", ");
+
+  function noeudsLiens(liens) {
+    return liens.map((l) => ({ libelle: l.texte || l.adresse, adresse: l.adresse, type: "Lien" }));
+  }
+
+  function noeudsPages(pages, parent) {
+    return pages.filter((p) => (p.parent_id || null) === parent).map((p) => {
+      const sousPages = pages.filter((s) => s.parent_id === p.page_id);
+      return {
+        libelle: p.titre, adresse: p.adresse, type: parent ? "Sous-page" : "Page",
+        contenu: resume([sousPages.length, "sous-page"], [p.liens.length, "lien"]),
+        enfants: () => [...noeudsPages(pages, p.page_id), ...noeudsLiens(p.liens)],
+      };
+    });
+  }
+
+  async function chargerArbre() {
+    const sites = await (await fetch("/resultats/structure.json")).json();
+    $("arbre").replaceChildren(...sites.map((site) => noeud({
+      libelle: site.adresse, adresse: site.adresse, type: "Site", contenu: nombre(site.guides.length, "guide"),
+      enfants: () => site.guides.map((g) => ({
+        libelle: g.titre, adresse: g.adresse, type: g.type_de_guide || "Guide", contenu: nombre(g.pages.length, "page"),
+        enfants: () => noeudsPages(g.pages, null),
+      })),
+    })));
   }
 
   actualiser();
