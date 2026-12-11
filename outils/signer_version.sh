@@ -7,8 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 version="${1:?Usage : outils/signer_version.sh VERSION, par exemple v0.1.0}"
-depot="bibudem/moissonnage_libguides"
-fichier="moissonnage_libguides.exe"
+depot="bibudem/moissonneur_libguides"
+fichier="moissonneur_libguides.exe"
 
 command -v gh >/dev/null || { echo "GitHub CLI (gh) est introuvable. L'installer, puis se connecter : gh auth login"; exit 1; }
 command -v swift >/dev/null || { echo "swift est introuvable. Installer les outils de développement : xcode-select --install"; exit 1; }

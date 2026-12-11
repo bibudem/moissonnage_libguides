@@ -1,4 +1,4 @@
-"""Démarrage du programme installé avec pip : python -m moissonnage_libguides."""
+"""Démarrage du programme installé avec pip : python -m moissonneur_libguides."""
 
 import sys
 from pathlib import Path

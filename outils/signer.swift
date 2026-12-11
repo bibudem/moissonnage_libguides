@@ -1,4 +1,4 @@
-// Signature des versions de Moissonnage de LibGuides, avec la clé de signature de Portulan.
+// Signature des versions de Moissonneur de LibGuides, avec la clé de signature de Portulan.
 //
 // La clé privée est dans la Secure Enclave du Mac et n'en sort jamais (CryptoKit, SecureEnclave.P256.Signing).
 // Elle a été créée par Portulan (outils/signature/signer.swift du répertoire GitHub de Portulan).

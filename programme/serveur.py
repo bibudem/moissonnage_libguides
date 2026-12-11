@@ -55,12 +55,13 @@ def compteurs():
                (SELECT count(*) FROM pages JOIN guides ON pages.guide = guides.adresse
                 WHERE guides.site = sites.adresse AND pages.etat != 'a_faire') AS pages_faites,
                (SELECT count(*) FROM hyperliens JOIN guides ON hyperliens.guide = guides.adresse
-                WHERE guides.site = sites.adresse) AS hyperliens,
-               (SELECT group_concat(DISTINCT licence) FROM guides
-                WHERE site = sites.adresse AND licence IS NOT NULL) AS licences,
-               (SELECT count(*) FROM guides
-                WHERE site = sites.adresse AND etat = 'fait' AND licence IS NULL) AS sans_licence
+                WHERE guides.site = sites.adresse) AS hyperliens
         FROM sites""")]
+    # Nombre de guides moissonnés par licence; licence vide : aucune licence déclarée.
+    for site in resultat["sites"]:
+        site["licences"] = [dict(ligne) for ligne in base.execute(
+            "SELECT licence, count(*) AS guides FROM guides WHERE site = ? AND etat = 'fait' "
+            "GROUP BY licence ORDER BY licence IS NULL, licence", (site["adresse"],))]
     delai = lire("SELECT coalesce(max(delai), 10) FROM sites")
     reste = (resultat["guides"] - resultat["guides_faits"]) + (resultat["pages"] - resultat["pages_faites"])
     resultat["minutes_restantes"] = round(reste * delai / 60)
@@ -122,7 +123,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
             if chemin[11:] in documents.DOCUMENTS:
                 # Installation avec pip : le document est affiché sur GitHub.
                 self.send_response(302)
-                self.send_header("Location", "https://github.com/bibudem/moissonnage_libguides/blob/main/" + chemin[11:])
+                self.send_header("Location", "https://github.com/bibudem/moissonneur_libguides/blob/main/" + chemin[11:])
                 self.end_headers()
                 return
         if chemin.startswith("/resultats/") and chemin[11:] in FICHIERS_RESULTATS:

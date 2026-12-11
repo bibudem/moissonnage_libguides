@@ -38,4 +38,4 @@ def _documents():
     return Path.home() / "Documents"
 
 
-RESULTATS = RACINE / "resultats" if SOURCE else _documents() / "Moissonnage de LibGuides"
+RESULTATS = RACINE / "resultats" if SOURCE else _documents() / "Moissonneur de LibGuides"

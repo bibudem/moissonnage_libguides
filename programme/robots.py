@@ -4,7 +4,7 @@ from urllib.request import Request, urlopen
 from urllib.robotparser import RobotFileParser
 
 # Nom que le programme donne au serveur à chaque requête.
-AGENT = "moissonnage_libguides/0.1"
+AGENT = "moissonneur_libguides/0.1"
 
 # Délai minimal entre deux requêtes, en secondes, même si le site en demande moins.
 DELAI_MINIMAL = 10

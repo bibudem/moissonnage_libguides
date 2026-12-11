@@ -1,6 +1,6 @@
-# Moissonnage de LibGuides
+# Moissonneur de LibGuides
 
-Moissonnage de LibGuides recueille la structure et les hyperliens des guides LibGuides d'un ou de plusieurs établissements.
+Moissonneur de LibGuides recueille la structure et les hyperliens des guides LibGuides d'un ou de plusieurs établissements.
 
 ## Introduction
 
@@ -22,10 +22,10 @@ Le programme fonctionne sur l'ordinateur de l'utilisateur. Son interface s'affic
 
 Les étapes suivantes décrivent le téléchargement avec Microsoft Edge. Edge affiche des avertissements pour un fichier téléchargé peu répandu.
 
-1. Sur la page « Releases » du répertoire GitHub, cliquer sur **moissonnage_libguides.exe**.
-2. Si Edge affiche « Que voulez-vous faire avec moissonnage_libguides.exe? », cliquer sur **Enregistrer**.
-3. Edge affiche « moissonnage_libguides.exe n'est pas fréquemment téléchargé ». Placer le pointeur sur ce message, cliquer sur l'icône **…**, puis sur **Conserver**.
-4. Dans la fenêtre « Vérifiez que vous faites confiance à moissonnage_libguides.exe avant de l'ouvrir », cliquer sur la flèche à droite de **Supprimer**, puis sur **Conserver quand même**.
+1. Sur la page « Releases » du répertoire GitHub, cliquer sur **moissonneur_libguides.exe**.
+2. Si Edge affiche « Que voulez-vous faire avec moissonneur_libguides.exe? », cliquer sur **Enregistrer**.
+3. Edge affiche « moissonneur_libguides.exe n'est pas fréquemment téléchargé ». Placer le pointeur sur ce message, cliquer sur l'icône **…**, puis sur **Conserver**.
+4. Dans la fenêtre « Vérifiez que vous faites confiance à moissonneur_libguides.exe avant de l'ouvrir », cliquer sur la flèche à droite de **Supprimer**, puis sur **Conserver quand même**.
 5. Cliquer sur **Ouvrir un fichier**.
 
 ### macOS, ou Windows avec Python
@@ -35,12 +35,12 @@ Cette installation exige Python 3.8 ou une version plus récente, à installer �
 Dans le Terminal (macOS) ou dans PowerShell (Windows), taper la commande d'installation :
 
 ```
-python3 -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.4.zip
+python3 -m pip install https://github.com/bibudem/moissonneur_libguides/archive/refs/tags/v0.1.4.zip
 ```
 
 Sous Windows, remplacer `python3` par `py`. Pour une nouvelle version, taper la même commande avec le nouveau numéro.
 
-Pour lancer le programme, taper `python3 -m moissonnage_libguides`.
+Pour lancer le programme, taper `python3 -m moissonneur_libguides`.
 
 ## Fonctionnement
 
@@ -72,7 +72,7 @@ Dans `pages.csv`, la colonne `parent_id` contient l'identifiant de la page paren
 - `erreur` : élément non moissonné à cause d'une erreur;
 - `interdit` : élément exclu par le fichier robots.txt du site.
 
-Le nom de chaque fichier téléchargé commence par la date du moissonnage, par exemple `2026-12-10_guides.csv`. Les fichiers sont aussi conservés dans le dossier `Documents/Moissonnage de LibGuides`.
+Le nom de chaque fichier téléchargé commence par la date du moissonnage, par exemple `2026-12-10_guides.csv`. Les fichiers sont aussi conservés dans le dossier `Documents/Moissonneur de LibGuides`.
 
 Les fichiers CSV s'ouvrent dans Excel. Le fichier `structure.json` s'importe dans OpenRefine, ou dans Excel par Power Query.
 
@@ -151,12 +151,12 @@ Une version publiée est immuable. Une version publiée autrement que par ce scr
 
 ### Signature
 
-Chaque version contient la signature du `.exe` (`moissonnage_libguides.exe.sig`). La signature prouve que le fichier vient de l'auteur. Chaque Mac qui signe a sa propre clé, dans le dossier `cles-publiques`.
+Chaque version contient la signature du `.exe` (`moissonneur_libguides.exe.sig`). La signature prouve que le fichier vient de l'auteur. Chaque Mac qui signe a sa propre clé, dans le dossier `cles-publiques`.
 
 Pour vérifier un fichier téléchargé, placer le `.exe` et sa signature dans le même dossier, puis lancer :
 
 ```
-openssl dgst -sha256 -verify cles-publiques/macbook.pem -signature moissonnage_libguides.exe.sig moissonnage_libguides.exe
+openssl dgst -sha256 -verify cles-publiques/macbook.pem -signature moissonneur_libguides.exe.sig moissonneur_libguides.exe
 ```
 
 Le message « Verified OK » confirme la signature. Pour une version signée sur l'autre Mac, remplacer `macbook.pem` par `mac-mini.pem`. La commande `openssl` est présente sous macOS et dans Git pour Windows.
@@ -164,7 +164,7 @@ Le message « Verified OK » confirme la signature. Pour une version signée sur
 L'attestation de provenance se vérifie avec GitHub CLI :
 
 ```
-gh attestation verify moissonnage_libguides.exe --repo bibudem/moissonnage_libguides
+gh attestation verify moissonneur_libguides.exe --repo bibudem/moissonneur_libguides
 ```
 
 Pour ajouter un Mac, produire sa clé publique dans le dossier du projet :

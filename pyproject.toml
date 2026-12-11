@@ -1,26 +1,26 @@
 # Description du paquet, pour l'installation avec pip.
-# Le dossier programme est installé sous le nom moissonnage_libguides.
+# Le dossier programme est installé sous le nom moissonneur_libguides.
 
 [build-system]
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "moissonnage_libguides"
+name = "moissonneur_libguides"
 version = "0.1.4"
 description = "Moissonnage des guides LibGuides : structure des guides et hyperliens cités"
 readme = "README.md"
 requires-python = ">=3.8"
 
 [project.urls]
-"Code source" = "https://github.com/bibudem/moissonnage_libguides"
+"Code source" = "https://github.com/bibudem/moissonneur_libguides"
 
 [project.scripts]
-moissonnage_libguides = "moissonnage_libguides.__main__:main"
+moissonneur_libguides = "moissonneur_libguides.__main__:main"
 
 [tool.setuptools]
-package-dir = { "moissonnage_libguides" = "programme" }
-packages = ["moissonnage_libguides"]
+package-dir = { "moissonneur_libguides" = "programme" }
+packages = ["moissonneur_libguides"]
 
 [tool.setuptools.package-data]
-moissonnage_libguides = ["interface/*"]
+moissonneur_libguides = ["interface/*"]

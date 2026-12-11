@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moissonnage de LibGuides</title>
+<title>Moissonneur de LibGuides</title>
 <script>
   // Thème : le choix conservé dans le navigateur, sinon le réglage de l'appareil.
-  const CLE_THEME = "moissonnage_libguides_theme";
+  const CLE_THEME = "moissonneur_libguides_theme";
   const systemeSombre = window.matchMedia("(prefers-color-scheme: dark)");
   function lireTheme() { try { return localStorage.getItem(CLE_THEME) || "systeme"; } catch { return "systeme"; } }
   function appliquerTheme() {
@@ -150,7 +150,7 @@
   .label .octicon { width: 12px; height: 12px; }
   .label.succes { color: var(--succes); border-color: var(--succes-bordure); }
   .label.attention { color: var(--attention); border-color: var(--attention-bordure); }
-  #par-site .label { margin-left: 4px; vertical-align: middle; }
+  #par-site .label { vertical-align: middle; }
 
   #arbre, #arbre ul { list-style: none; margin: 0; padding: 0; }
   #arbre [role="treeitem"]:focus { outline: none; }
@@ -188,7 +188,7 @@
         <img class="logo-sombre" src="logo-bib-blanc.svg" alt="Les bibliothèques, Université de Montréal">
       </a>
       <span class="separateur" aria-hidden="true"></span>
-      <h1 id="outil">Moissonnage de LibGuides</h1>
+      <h1 id="outil">Moissonneur de LibGuides</h1>
     </div>
     <button type="button" class="icone" id="theme">
       <svg class="lune" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.598 1.591a.749.749 0 0 1 .785-.175 7.001 7.001 0 1 1-8.967 8.967.75.75 0 0 1 .961-.96 5.5 5.5 0 0 0 7.046-7.046.75.75 0 0 1 .175-.786Zm1.616 1.945a7 7 0 0 1-7.678 7.678 5.499 5.499 0 1 0 7.678-7.678Z"></path></svg>
@@ -276,7 +276,7 @@
     <p>Un outil libre des Bibliothèques de l'Université de Montréal</p>
     <ul>
       <li><a href="/documents/README.md">Documentation</a></li>
-      <li><a href="https://github.com/bibudem/moissonnage_libguides">Code source</a></li>
+      <li><a href="https://github.com/bibudem/moissonneur_libguides">Code source</a></li>
       <li><a href="/documents/LICENSE">Licence MIT</a></li>
       <li><a href="/documents/DECLARATION-IA.md">Utilisation de l'IA</a></li>
     </ul>
@@ -367,8 +367,8 @@
       const li = document.createElement("li");
       li.append(Object.assign(document.createElement("strong"), { textContent: s.adresse.replace(/^https?:\/\//, "") }));
       li.append(` · ${s.guides_faits} / ${nombre(s.guides, "guide")} · ${s.pages_faites} / ${nombre(s.pages, "page")} · ${nombre(s.hyperliens, "hyperlien")}`);
-      for (const licence of s.licences ? s.licences.split(",") : []) li.append(etiquetteLicence(licence));
-      if (s.sans_licence) li.append(etiquetteLicence(null, s.sans_licence));
+      // Même forme pour chaque licence : étiquette, puis nombre de guides.
+      for (const { licence, guides } of s.licences) li.append(" · ", etiquetteLicence(licence), ` ${nombre(guides, "guide")}`);
       return li;
     }));
 
@@ -393,11 +393,11 @@
   // Étiquette de licence : icône et texte (composant Label de Primer).
   const ICONE_LICENCE = '<svg class="octicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.75.75V2h.985c.304 0 .603.08.867.231l1.29.736c.038.022.08.033.124.033h2.234a.75.75 0 0 1 0 1.5h-.427l2.111 4.692a.75.75 0 0 1-.154.838l-.53-.53.529.531-.001.002-.002.002-.006.006-.006.005-.01.01-.045.04c-.21.176-.441.327-.686.45C14.556 10.78 13.88 11 13 11a4.498 4.498 0 0 1-2.023-.454 3.544 3.544 0 0 1-.686-.45l-.045-.04-.016-.015-.006-.006-.004-.004v-.001a.75.75 0 0 1-.154-.838L12.178 4.5h-.162c-.305 0-.604-.079-.868-.231l-1.29-.736a.245.245 0 0 0-.124-.033H8.75V13h2.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1 0-1.5h2.5V3.5h-.984a.245.245 0 0 0-.124.033l-1.289.737c-.265.15-.564.23-.869.23h-.162l2.112 4.692a.75.75 0 0 1-.154.838l-.53-.53.529.531-.001.002-.002.002-.006.006-.016.015-.045.04c-.21.176-.441.327-.686.45C4.556 10.78 3.88 11 3 11a4.498 4.498 0 0 1-2.023-.454 3.544 3.544 0 0 1-.686-.45l-.045-.04-.016-.015-.006-.006-.004-.004v-.001a.75.75 0 0 1-.154-.838L2.178 4.5H1.75a.75.75 0 0 1 0-1.5h2.234a.249.249 0 0 0 .125-.033l1.288-.737c.265-.15.564-.23.869-.23h.984V.75a.75.75 0 0 1 1.5 0Zm2.945 8.477c.285.135.718.273 1.305.273s1.02-.138 1.305-.273L13 6.327Zm-10 0c.285.135.718.273 1.305.273s1.02-.138 1.305-.273L3 6.327Z"/></svg>';
   const ICONE_ALERTE = '<svg class="octicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg>';
-  function etiquetteLicence(licence, guides) {
+  function etiquetteLicence(licence) {
     const etiquette = document.createElement("span");
     etiquette.className = "label " + (licence ? "succes" : "attention");
     etiquette.innerHTML = licence ? ICONE_LICENCE : ICONE_ALERTE;
-    etiquette.append(licence || "Aucune licence" + (guides ? ` (${nombre(guides, "guide")})` : ""));
+    etiquette.append(licence || "Aucune licence");
     return etiquette;
   }
 

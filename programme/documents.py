@@ -9,7 +9,7 @@ DOCUMENTS = {"README.md": "Documentation", "LICENSE": "Licence", "DECLARATION-IA
 
 GABARIT = """<!DOCTYPE html>
 <html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{titre} · Moissonnage de LibGuides</title>
+<title>{titre} · Moissonneur de LibGuides</title>
 <style>
   :root {{ color-scheme: light dark; }}
   body {{ max-width: 800px; margin: 0 auto; padding: 24px; font: 14px/1.5 -apple-system, BlinkMacSystemFont,

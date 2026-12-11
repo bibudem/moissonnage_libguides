@@ -1,4 +1,4 @@
-# Construit « moissonnage_libguides.exe » pour Windows, avec Python intégré (PyInstaller),
+# Construit « moissonneur_libguides.exe » pour Windows, avec Python intégré (PyInstaller),
 # puis vérifie que le programme démarre et répond.
 # Déclenchement : publication d'une étiquette de version (v1.0.0, etc.) ou bouton « Run workflow ».
 name: Version Windows
@@ -28,7 +28,7 @@ jobs:
 
       - name: Construire le .exe
         run: >
-          pyinstaller --onefile --name moissonnage_libguides
+          pyinstaller --onefile --name moissonneur_libguides
           --add-data "programme/interface;programme/interface"
           --add-data "README.md;."
           --add-data "LICENSE;."
@@ -38,7 +38,7 @@ jobs:
       - name: Vérifier que le programme démarre et répond
         shell: pwsh
         run: |
-          $programme = Start-Process -FilePath "dist/moissonnage_libguides.exe" -PassThru
+          $programme = Start-Process -FilePath "dist/moissonneur_libguides.exe" -PassThru
           Start-Sleep -Seconds 15
           $page = Invoke-WebRequest -Uri "http://127.0.0.1:8765/" -UseBasicParsing
           $etat = Invoke-WebRequest -Uri "http://127.0.0.1:8765/etat" -UseBasicParsing
@@ -46,16 +46,16 @@ jobs:
           if ($page.StatusCode -ne 200 -or $etat.StatusCode -ne 200) { exit 1 }
 
       # Attestation de provenance : le .exe a été construit ici, à partir de ce code.
-      # Vérification : gh attestation verify moissonnage_libguides.exe --repo bibudem/moissonnage_libguides
+      # Vérification : gh attestation verify moissonneur_libguides.exe --repo bibudem/moissonneur_libguides
       - name: Attester la provenance du .exe
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: dist/moissonnage_libguides.exe
+          subject-path: dist/moissonneur_libguides.exe
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Moissonnage-de-LibGuides-Windows
-          path: dist/moissonnage_libguides.exe
+          name: Moissonneur-de-LibGuides-Windows
+          path: dist/moissonneur_libguides.exe
 
       # Étiquette v… : la version est créée en brouillon, avec le .exe.
       # La signature et la publication se font ensuite sur le Mac de l'auteur :
@@ -66,4 +66,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${{ github.ref_name }}" --draft --title "${{ github.ref_name }}" --generate-notes
-          gh release upload "${{ github.ref_name }}" "dist/moissonnage_libguides.exe"
+          gh release upload "${{ github.ref_name }}" "dist/moissonneur_libguides.exe"
