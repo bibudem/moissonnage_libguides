@@ -20,22 +20,26 @@ Le programme fonctionne sur l'ordinateur de l'utilisateur. Son interface s'affic
 
 Deux versions existent :
 
-- version Python : installation par une commande, sans avertissement de sécurité, pour Windows et macOS;
-- version `.exe` : un seul fichier, sans Python, pour Windows.
+- version `.exe`, pour Windows : un seul fichier, sans autre installation;
+- version Python, pour macOS, ou pour Windows quand Python est installé.
+
+### Version .exe
+
+Les étapes suivantes décrivent le téléchargement avec Microsoft Edge. Edge et Windows affichent des avertissements pour un fichier téléchargé peu répandu.
+
+1. Sur la page « Releases » du répertoire GitHub, cliquer sur **moissonnage_libguides.exe**.
+2. Si Edge affiche « Que voulez-vous faire avec moissonnage_libguides.exe? », cliquer sur **Enregistrer**.
+3. Edge affiche « moissonnage_libguides.exe n'est pas fréquemment téléchargé ». Placer le pointeur sur ce message, cliquer sur l'icône **…**, puis sur **Conserver**.
+4. Dans la fenêtre « Vérifiez que vous faites confiance à moissonnage_libguides.exe avant de l'ouvrir », cliquer sur la flèche à droite de **Supprimer**, puis sur **Conserver quand même**.
+5. Cliquer sur **Ouvrir un fichier**. L'interface s'ouvre dans le navigateur.
 
 ### Version Python
 
-Cette version exige Python 3.8 ou une version plus récente.
+Cette version exige Python 3.8 ou une version plus récente. Pip, l'outil d'installation de Python, est fourni avec Python.
 
 1. Installer Python à partir de la page [Python, « Downloads »](https://www.python.org/downloads/).
-2. Ouvrir PowerShell (Windows) ou le Terminal (macOS).
+2. Ouvrir le Terminal (macOS) ou PowerShell (Windows).
 3. Taper la commande d'installation.
-
-Sous Windows :
-
-```
-py -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.3.zip
-```
 
 Sous macOS :
 
@@ -43,18 +47,15 @@ Sous macOS :
 python3 -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.3.zip
 ```
 
-Pour lancer le programme, taper `py -m moissonnage_libguides` (Windows) ou `python3 -m moissonnage_libguides` (macOS). L'interface s'ouvre dans le navigateur.
+Sous Windows :
+
+```
+py -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.3.zip
+```
+
+Pour lancer le programme, taper `python3 -m moissonnage_libguides` (macOS) ou `py -m moissonnage_libguides` (Windows). L'interface s'ouvre dans le navigateur.
 
 Pour installer une nouvelle version, taper la même commande d'installation, avec le numéro de la nouvelle version.
-
-### Version .exe
-
-1. Télécharger `moissonnage_libguides.exe` à partir de la page « Releases » du répertoire GitHub.
-2. Si le navigateur bloque le téléchargement, conserver le fichier à partir de la liste des téléchargements.
-3. Ouvrir le fichier par un double-clic.
-4. Si Windows affiche « Windows a protégé votre ordinateur », cliquer sur **Informations complémentaires**, puis sur **Exécuter quand même**.
-
-Windows affiche ces avertissements pour un fichier téléchargé peu répandu. La version Python n'a pas ces avertissements, parce que pip télécharge le programme lui-même, sans le navigateur.
 
 ## Fonctionnement
 
