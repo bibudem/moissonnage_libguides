@@ -35,7 +35,7 @@ Cette installation exige Python 3.8 ou une version plus récente, à installer �
 Dans le Terminal (macOS) ou dans PowerShell (Windows), taper la commande d'installation :
 
 ```
-python3 -m pip install https://github.com/bibudem/moissonneur_libguides/archive/refs/tags/v0.1.4.zip
+python3 -m pip install https://github.com/bibudem/moissonneur_libguides/archive/refs/tags/v0.1.5.zip
 ```
 
 Sous Windows, remplacer `python3` par `py`. Pour une nouvelle version, taper la même commande avec le nouveau numéro.

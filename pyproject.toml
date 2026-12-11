@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "moissonneur_libguides"
-version = "0.1.4"
+version = "0.1.5"
 description = "Moissonnage des guides LibGuides : structure des guides et hyperliens cités"
 readme = "README.md"
 requires-python = ">=3.8"
