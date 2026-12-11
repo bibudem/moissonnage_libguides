@@ -28,7 +28,7 @@ GABARIT = """<!DOCTYPE html>
 
 
 def _en_ligne(texte):
-    """Gras, code et liens d'une ligne de Markdown."""
+    """Gras, code et hyperliens d'une ligne de Markdown."""
     texte = html.escape(texte, quote=False)
     texte = re.sub(r"`([^`]+)`", r"<code>\1</code>", texte)
     texte = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", texte)

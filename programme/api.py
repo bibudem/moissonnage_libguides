@@ -1,4 +1,4 @@
-"""Liste des guides d'un site LibGuides, par l'API publique des widgets (sans clé)."""
+"""Liste des guides d'un site LibGuides, par le service public de gadgets logiciels de LibGuides (sans clé)."""
 
 import json
 import re

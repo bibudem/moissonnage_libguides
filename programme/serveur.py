@@ -16,7 +16,7 @@ import stockage
 DOSSIER_INTERFACE = chemins.INTERFACE
 BASE = moissonnage.DOSSIER_RESULTATS / "moissonnage.sqlite"
 # Tableaux, puis la structure dans trois formats.
-FICHIERS_RESULTATS = ["guides.csv", "pages.csv", "liens.csv", "structure.json", "structure.html", "structure.md"]
+FICHIERS_RESULTATS = ["guides.csv", "pages.csv", "hyperliens.csv", "structure.json", "structure.html", "structure.md"]
 TYPES_MIME = {".html": "text/html; charset=utf-8", ".svg": "image/svg+xml",
               ".csv": "text/csv; charset=utf-8", ".json": "application/json; charset=utf-8",
               ".md": "text/markdown; charset=utf-8"}
@@ -31,7 +31,7 @@ def signaler(message):
 
 
 def compteurs():
-    """Nombre de guides, de pages et de liens dans la base, et estimation du temps restant."""
+    """Nombre de guides, de pages et d'hyperliens dans la base, et estimation du temps restant."""
     if not BASE.exists():
         return {}
     base = stockage.ouvrir(BASE)
@@ -41,10 +41,26 @@ def compteurs():
         "guides_faits": lire("SELECT count(*) FROM guides WHERE etat != 'a_faire'"),
         "pages": lire("SELECT count(*) FROM pages"),
         "pages_faites": lire("SELECT count(*) FROM pages WHERE etat != 'a_faire'"),
-        "liens": lire("SELECT count(*) FROM liens"),
+        "hyperliens": lire("SELECT count(*) FROM hyperliens"),
         "erreurs": lire("SELECT (SELECT count(*) FROM guides WHERE etat = 'erreur')"
                         " + (SELECT count(*) FROM pages WHERE etat = 'erreur')"),
     }
+    # Une ligne par site : mêmes compteurs, et licences déclarées dans les guides moissonnés.
+    resultat["sites"] = [dict(ligne) for ligne in base.execute("""
+        SELECT sites.adresse,
+               (SELECT count(*) FROM guides WHERE site = sites.adresse) AS guides,
+               (SELECT count(*) FROM guides WHERE site = sites.adresse AND etat != 'a_faire') AS guides_faits,
+               (SELECT count(*) FROM pages JOIN guides ON pages.guide = guides.adresse
+                WHERE guides.site = sites.adresse) AS pages,
+               (SELECT count(*) FROM pages JOIN guides ON pages.guide = guides.adresse
+                WHERE guides.site = sites.adresse AND pages.etat != 'a_faire') AS pages_faites,
+               (SELECT count(*) FROM hyperliens JOIN guides ON hyperliens.guide = guides.adresse
+                WHERE guides.site = sites.adresse) AS hyperliens,
+               (SELECT group_concat(DISTINCT licence) FROM guides
+                WHERE site = sites.adresse AND licence IS NOT NULL) AS licences,
+               (SELECT count(*) FROM guides
+                WHERE site = sites.adresse AND etat = 'fait' AND licence IS NULL) AS sans_licence
+        FROM sites""")]
     delai = lire("SELECT coalesce(max(delai), 10) FROM sites")
     reste = (resultat["guides"] - resultat["guides_faits"]) + (resultat["pages"] - resultat["pages_faites"])
     resultat["minutes_restantes"] = round(reste * delai / 60)
@@ -138,7 +154,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
         if self.path == "/effacer":
             if etat["en_cours"]:
                 return self._json({"erreur": "Arrêter le moissonnage avant d'effacer les résultats."}, 409)
-            for nom in ["moissonnage.sqlite", "resultats.json", *FICHIERS_RESULTATS]:  # resultats.json : ancien nom
+            for nom in ["moissonnage.sqlite", *FICHIERS_RESULTATS]:
                 (moissonnage.DOSSIER_RESULTATS / nom).unlink(missing_ok=True)
             etat["messages"].clear()
             etat["termine"] = False
@@ -150,7 +166,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
 
 
 def main(port=8765):
-    # Résultats existants : refaire les exports, pour qu'ils suivent la version actuelle du programme.
+    # Résultats existants : refaire les exportations, pour qu'ils suivent la version actuelle du programme.
     if BASE.exists():
         base = stockage.ouvrir(BASE)
         moissonnage.exporter(base)

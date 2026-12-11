@@ -1,118 +1,84 @@
 # Moissonnage de LibGuides
 
-Moissonnage de LibGuides recueille la structure et les liens des guides LibGuides d'un ou de plusieurs établissements.
+Moissonnage de LibGuides recueille la structure et les hyperliens des guides LibGuides d'un ou de plusieurs établissements.
 
 ## Introduction
 
-LibGuides est la plateforme de Springshare qui sert à publier des guides de bibliothèque. Un guide comporte une ou plusieurs pages. Une page peut comporter des sous-pages. Les pages contiennent des liens vers des ressources : bases de données, revues, livres et sites Web.
+LibGuides est la plateforme de Springshare qui sert à publier des guides de bibliothèque. Un guide comporte une ou plusieurs pages. Une page peut comporter des sous-pages. Les pages contiennent des hyperliens vers des ressources : bases de données, revues, livres et sites Web.
 
 Le moissonnage du Web est l'extraction automatique de données d'un ou de plusieurs sites Web, en vue de leur utilisation dans un autre contexte.
 
 Pour chaque site LibGuides, le programme produit :
 
-- la liste des guides et leur type;
+- la liste des guides, avec leur type et leur licence;
 - les pages et les sous-pages de chaque guide;
-- les liens de chaque page.
+- les hyperliens de chaque page.
 
 Le programme fonctionne sur l'ordinateur de l'utilisateur. Son interface s'affiche dans le navigateur Web.
 
 ## Installation
 
-Deux versions existent :
+### Windows
 
-- version `.exe`, pour Windows : un seul fichier, sans autre installation;
-- version Python, pour macOS, ou pour Windows quand Python est installé.
-
-### Version .exe
-
-Les étapes suivantes décrivent le téléchargement avec Microsoft Edge. Edge et Windows affichent des avertissements pour un fichier téléchargé peu répandu.
+Les étapes suivantes décrivent le téléchargement avec Microsoft Edge. Edge affiche des avertissements pour un fichier téléchargé peu répandu.
 
 1. Sur la page « Releases » du répertoire GitHub, cliquer sur **moissonnage_libguides.exe**.
 2. Si Edge affiche « Que voulez-vous faire avec moissonnage_libguides.exe? », cliquer sur **Enregistrer**.
 3. Edge affiche « moissonnage_libguides.exe n'est pas fréquemment téléchargé ». Placer le pointeur sur ce message, cliquer sur l'icône **…**, puis sur **Conserver**.
 4. Dans la fenêtre « Vérifiez que vous faites confiance à moissonnage_libguides.exe avant de l'ouvrir », cliquer sur la flèche à droite de **Supprimer**, puis sur **Conserver quand même**.
-5. Cliquer sur **Ouvrir un fichier**. L'interface s'ouvre dans le navigateur.
+5. Cliquer sur **Ouvrir un fichier**.
 
-### Version Python
+### macOS, ou Windows avec Python
 
-Cette version exige Python 3.8 ou une version plus récente. Pip, l'outil d'installation de Python, est fourni avec Python.
+Cette installation exige Python 3.8 ou une version plus récente, à installer à partir de la page [Python, « Downloads »](https://www.python.org/downloads/). Python fournit pip, son outil d'installation.
 
-1. Installer Python à partir de la page [Python, « Downloads »](https://www.python.org/downloads/).
-2. Ouvrir le Terminal (macOS) ou PowerShell (Windows).
-3. Taper la commande d'installation.
-
-Sous macOS :
+Dans le Terminal (macOS) ou dans PowerShell (Windows), taper la commande d'installation :
 
 ```
-python3 -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.3.zip
+python3 -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.4.zip
 ```
 
-Sous Windows :
+Sous Windows, remplacer `python3` par `py`. Pour une nouvelle version, taper la même commande avec le nouveau numéro.
 
-```
-py -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.3.zip
-```
-
-Pour lancer le programme, taper `python3 -m moissonnage_libguides` (macOS) ou `py -m moissonnage_libguides` (Windows). L'interface s'ouvre dans le navigateur.
-
-Pour installer une nouvelle version, taper la même commande d'installation, avec le numéro de la nouvelle version.
+Pour lancer le programme, taper `python3 -m moissonnage_libguides`.
 
 ## Fonctionnement
 
-Au lancement, une fenêtre de commandes s'ouvre : le Terminal sous macOS, une fenêtre noire sous Windows. L'interface s'ouvre ensuite dans le navigateur. La fenêtre de commandes doit rester ouverte pendant le moissonnage.
+Au lancement, une invite de commandes s'ouvre, puis l'interface s'affiche dans le navigateur. L'invite de commandes doit rester ouverte pendant le moissonnage. Fermer l'invite de commandes ferme le programme.
 
 1. Inscrire les adresses des sites dans le champ **Sites LibGuides**, une adresse par ligne.
-2. Pour un essai, cocher **Limiter le nombre de guides par site**, puis inscrire un nombre.
+2. Pour un essai, cocher **Limiter le nombre de guides par site**, puis inscrire un nombre. Les guides sont alors sélectionnés par ordre alphabétique de titre. Ils ne forment pas un échantillon représentatif.
 3. Cliquer sur **Lancer**.
 4. Suivre l'avancement dans la section « Progression ».
 5. À la fin, télécharger les fichiers de la section « Fichiers ».
 
-Le bouton **Arrêter** interrompt le moissonnage. Le bouton **Lancer** le reprend là où il s'est arrêté. Un nouveau lancement ajoute aussi les guides publiés depuis le moissonnage précédent.
-
-Le bouton **Effacer les résultats** supprime les résultats. Le moissonnage suivant recommence alors au début.
-
-Avec la limite, les guides sont sélectionnés par ordre alphabétique de titre. Ils ne forment pas un échantillon représentatif.
-
-Pour fermer le programme, fermer la fenêtre de commandes.
-
-### Délai
-
-Le programme attend au moins 10 secondes entre deux requêtes à un même site. Chaque page demande une requête. Un site de 1 000 pages demande donc environ 2 h 50.
+Le bouton **Arrêter** interrompt le moissonnage. Le bouton **Lancer** le reprend là où il s'est arrêté, et ajoute les guides publiés depuis le moissonnage précédent. Le bouton **Effacer les résultats** supprime les résultats : le moissonnage suivant recommence au début.
 
 ## Résultats
 
-Le programme produit six fichiers :
-
 | Fichier | Contenu |
 |---|---|
-| `guides.csv` | Un guide par ligne : adresse, site, titre, identifiant, état et type de guide. |
+| `guides.csv` | Un guide par ligne : adresse, site, titre, identifiant, état, type et licence. |
 | `pages.csv` | Une page par ligne : guide, identifiant, titre, page parente, adresse et état. |
-| `liens.csv` | Un lien par ligne : guide, page, adresse et texte du lien. |
-| `structure.json` | La hiérarchie complète : sites, guides, pages et liens. |
-| `structure.html` | La hiérarchie complète, sous forme de page Web dépliable. |
-| `structure.md` | La hiérarchie complète, sous forme de liste à puces en Markdown. |
+| `hyperliens.csv` | Un hyperlien par ligne : guide, page, adresse et texte de l'hyperlien. |
+| `structure.json` | Hiérarchie des sites, des guides, des pages et des hyperliens. |
+| `structure.html` | Hiérarchie, sous forme de page Web dépliable. |
+| `structure.md` | Hiérarchie, sous forme de liste à puces en Markdown. |
 
-Les fichiers CSV s'ouvrent dans Excel. Dans `pages.csv`, la colonne `parent_id` est vide pour une page et contient l'identifiant de la page parente pour une sous-page.
-
-La colonne `etat` a l'une des valeurs suivantes :
+Dans `pages.csv`, la colonne `parent_id` contient l'identifiant de la page parente d'une sous-page. La colonne `etat` a l'une des valeurs suivantes :
 
 - `fait` : élément moissonné;
 - `a_faire` : élément en attente;
 - `erreur` : élément non moissonné à cause d'une erreur;
 - `interdit` : élément exclu par le fichier robots.txt du site.
 
-Au téléchargement, le nom de chaque fichier commence par la date du moissonnage, par exemple `2026-12-10_guides.csv`.
+Le nom de chaque fichier téléchargé commence par la date du moissonnage, par exemple `2026-12-10_guides.csv`. Les fichiers sont aussi conservés dans le dossier `Documents/Moissonnage de LibGuides`.
 
-Les fichiers sont aussi conservés sur l'ordinateur :
-
-- version Python et version `.exe` : dossier `Documents/Moissonnage de LibGuides`;
-- copie du répertoire GitHub : dossier `resultats` du projet.
-
-Le fichier `structure.json` s'ouvre dans Firefox, qui affiche une arborescence dépliable. Il s'importe aussi dans OpenRefine ou dans Excel, par Power Query.
+Les fichiers CSV s'ouvrent dans Excel. Le fichier `structure.json` s'importe dans OpenRefine, ou dans Excel par Power Query.
 
 ## Types de guide
 
-L'auteur d'un guide lui attribue un type dans LibGuides. L'usage des types varie d'un établissement à l'autre. Le programme nomme les types d'après leur numéro dans LibGuides :
+L'auteur d'un guide lui attribue un type dans LibGuides. L'usage des types varie d'un établissement à l'autre.
 
 | Numéro | Type |
 |---|---|
@@ -126,78 +92,74 @@ Un guide sans type apparaît comme « Guide ».
 
 ## Règles de moissonnage
 
-Chaque site déclare dans un fichier robots.txt les pages qu'un programme peut consulter et le délai à respecter entre deux requêtes. Le programme lit ce fichier avant de moissonner un site. Il exclut les pages interdites et applique le délai demandé, d'au moins 10 secondes.
+Chaque site déclare dans un fichier robots.txt les pages qu'un robot d'indexation peut consulter et le délai à respecter entre deux requêtes. Le programme lit ce fichier avant de moissonner un site. Il exclut les pages interdites et attend au moins 10 secondes entre deux requêtes. Chaque page demande une requête : un site de 1 000 pages demande environ 2 h 50.
 
-Les conditions d'utilisation et les licences varient d'un site à l'autre. Par exemple, les guides des Bibliothèques de l'Université de Montréal sont publiés sous licence CC BY 4.0. Avant un moissonnage, consulter les conditions d'utilisation de chaque site.
+Le programme relève la licence Creative Commons déclarée dans la page d'accueil de chaque guide. Une licence déclarée peut viser une partie des guides seulement : à l'Université de Montréal, elle vise les guides créés par les Bibliothèques. Un guide sans licence déclarée est protégé par le droit d'auteur. Avant un moissonnage, consulter les conditions d'utilisation de chaque site.
 
-Le programme recueille des titres, la structure des guides et l'adresse des liens. Il ne copie pas le texte des guides. Pour une question sur l'utilisation équitable, consulter le service du droit d'auteur de votre établissement.
+Le programme recueille des titres, la structure des guides et l'adresse des hyperliens. Il ne copie pas le texte des guides. Pour une question sur l'utilisation équitable, consulter le service du droit d'auteur de votre établissement.
 
 ## Architecture fonctionnelle
 
-Le dossier `programme` contient les modules suivants :
-
-| Module | Rôle |
+| Fichier | Rôle |
 |---|---|
-| `robots.py` | Lecture et application du fichier robots.txt. |
-| `api.py` | Identifiant du site, liste des guides et type de chaque guide, par l'API publique de LibGuides. |
-| `guides.py` | Extraction des pages, des sous-pages et des liens d'une page de guide. |
-| `stockage.py` | Base SQLite, exports CSV, JSON, HTML et Markdown. |
-| `moissonnage.py` | Enchaînement des étapes pour un site. |
-| `serveur.py` | Serveur Web local, qui sert l'interface et pilote le moissonnage. |
-| `documents.py` | Affichage du README, de la licence et de la déclaration dans l'interface. |
-| `chemins.py` | Emplacement des fichiers du programme et des résultats. |
-| `__main__.py` | Démarrage de la version Python installée avec pip. |
-| `interface` | Page de l'interface et logos. |
+| `programme/robots.py` | Lecture et application du fichier robots.txt. |
+| `programme/api.py` | Identifiant du site, liste des guides et type de chaque guide, par l'API publique de LibGuides. |
+| `programme/guides.py` | Extraction des pages, des sous-pages, des hyperliens et de la licence d'une page de guide. |
+| `programme/stockage.py` | Base SQLite, exportations CSV, JSON, HTML et Markdown. |
+| `programme/moissonnage.py` | Enchaînement des étapes pour un site. |
+| `programme/serveur.py` | Serveur Web local, qui sert l'interface et pilote le moissonnage. |
+| `programme/documents.py` | Affichage du README, de la licence et de la déclaration dans l'interface. |
+| `programme/chemins.py` | Emplacement des fichiers du programme et des résultats. |
+| `programme/__main__.py` | Démarrage du programme installé par pip. |
+| `programme/interface` | Page de l'interface et logos. |
+| `pyproject.toml` | Description du paquet installé par pip. |
+| `.github/workflows/windows.yml` | Construction du `.exe`. |
+| `outils` | Signature et publication des versions. |
+| `cles-publiques` | Clés publiques de vérification des signatures. |
 
 ### Étapes du moissonnage d'un site
 
 1. Le programme lit le fichier robots.txt du site.
 2. Il lit la page d'accueil du site pour trouver son identifiant LibGuides (`site_id`).
-3. Il obtient la liste des guides par le service de widgets de LibGuides (`widgets.php`), sans clé d'authentification. Il interroge le serveur américain (`lgapi-us.libapps.com`), puis le serveur canadien (`lgapi-ca.libapps.com`).
-4. Il obtient le type de chaque guide par une requête à l'API pour chaque type.
-5. Il lit la page d'accueil de chaque guide. Le menu du guide donne la liste des pages (liens `c.php?g=…&p=…`). Une page dont le lien est imbriqué sous une autre page est une sous-page.
+3. Il obtient la liste des guides par le service de gadgets logiciels de LibGuides (`widgets.php`), sans clé d'authentification. Il interroge le serveur américain (`lgapi-us.libapps.com`), puis le serveur canadien (`lgapi-ca.libapps.com`).
+4. Il obtient le type de chaque guide par une requête au service pour chaque type.
+5. Il lit la page d'accueil de chaque guide. Le menu du guide donne la liste des pages (hyperliens `c.php?g=…&p=…`). Une page dont l'hyperlien est imbriqué sous une autre page est une sous-page. Le premier hyperlien vers `creativecommons.org/licenses/` ou `creativecommons.org/publicdomain/` donne la licence.
 6. Il lit chacune des autres pages.
 7. Il exporte les résultats.
 
-Les liens retenus sont ceux des boîtes de contenu des pages (classe `s-lib-box-content`). Les liens de l'en-tête, du pied de page, du menu et des boîtes de profil du bibliothécaire sont exclus.
+Les hyperliens retenus sont ceux des boîtes de contenu des pages (classe `s-lib-box-content`). Les hyperliens de l'en-tête, du pied de page, du menu et des boîtes de profil du bibliothécaire sont exclus.
 
-### Reprise
+Le programme enregistre chaque guide, chaque page et chaque hyperlien dans la base `moissonnage.sqlite`, dès son extraction. L'état de chaque élément permet de reprendre un moissonnage interrompu.
 
-Le programme enregistre chaque guide, chaque page et chaque lien dans la base `moissonnage.sqlite`, dès son extraction. L'état de chaque guide et de chaque page permet de reprendre un moissonnage interrompu.
+### Copie du répertoire GitHub
 
-### Version Python
+Dans une copie du répertoire GitHub, les résultats sont dans le dossier `resultats`.
 
-Le fichier `pyproject.toml` décrit le paquet installé par pip. Le dossier `programme` est installé sous le nom `moissonnage_libguides`. Le README, la licence et la déclaration ne sont pas installés : l'interface les affiche sur GitHub.
+- Interface : `python3 programme/serveur.py`.
+- Ligne de commande : `python3 programme/moissonnage.py boite-outils.bib.umontreal.ca --limite 3`.
 
-Une copie du répertoire GitHub fonctionne aussi sans installation, avec `Lancer sur Mac.command` ou `Lancer sur Windows.bat`.
+### Publication d'une version
 
-### Ligne de commande
+GitHub Actions construit le `.exe` avec PyInstaller, à chaque étiquette de version. La construction teste le démarrage du programme et produit une attestation de provenance. La version est créée en brouillon.
 
-Dans une copie du répertoire GitHub, le moissonnage fonctionne aussi sans l'interface :
+1. Mettre à jour le numéro de version dans `pyproject.toml` et dans la commande d'installation du README.
+2. Créer l'étiquette et l'envoyer : `git tag vX.Y.Z`, puis `git push origin vX.Y.Z`.
+3. Attendre la fin de la construction, dans l'onglet **Actions** du répertoire GitHub.
+4. Sur le Mac de l'auteur, lancer `outils/signer_version.sh vX.Y.Z`. Le script signe le `.exe`, vérifie la signature, la joint au brouillon, puis publie la version après confirmation.
 
-```
-python3 programme/moissonnage.py boite-outils.bib.umontreal.ca --limite 3
-```
-
-L'option `--limite` fixe le nombre de guides par site.
-
-### Version Windows
-
-GitHub Actions construit `moissonnage_libguides.exe` avec PyInstaller, à chaque étiquette de version (`v1.0.0`, par exemple). La construction teste le démarrage du programme, produit une attestation de provenance, puis joint le fichier à la page « Releases ». Le fichier `.github/workflows/windows.yml` décrit ces étapes.
-
-Les versions publiées sont immuables : leurs fichiers et leur étiquette ne changent plus après la publication.
+Une version publiée est immuable. Une version publiée autrement que par ce script n'a pas de signature, et ne peut plus en recevoir.
 
 ### Signature
 
-Chaque version publiée contient la signature du fichier `.exe` (`moissonnage_libguides.exe.sig`). La signature prouve que le fichier vient de l'auteur. Les clés publiques qui la vérifient sont dans le dossier `cles-publiques`.
+Chaque version contient la signature du `.exe` (`moissonnage_libguides.exe.sig`). La signature prouve que le fichier vient de l'auteur. Chaque Mac qui signe a sa propre clé, dans le dossier `cles-publiques`.
 
 Pour vérifier un fichier téléchargé, placer le `.exe` et sa signature dans le même dossier, puis lancer :
 
 ```
-openssl dgst -sha256 -verify cles-publiques/NOM-DU-MAC.pem -signature moissonnage_libguides.exe.sig moissonnage_libguides.exe
+openssl dgst -sha256 -verify cles-publiques/macbook.pem -signature moissonnage_libguides.exe.sig moissonnage_libguides.exe
 ```
 
-Le message « Verified OK » confirme la signature. La commande `openssl` est présente sous macOS et dans Git pour Windows.
+Le message « Verified OK » confirme la signature. Pour une version signée sur l'autre Mac, remplacer `macbook.pem` par `mac-mini.pem`. La commande `openssl` est présente sous macOS et dans Git pour Windows.
 
 L'attestation de provenance se vérifie avec GitHub CLI :
 
@@ -205,13 +167,11 @@ L'attestation de provenance se vérifie avec GitHub CLI :
 gh attestation verify moissonnage_libguides.exe --repo bibudem/moissonnage_libguides
 ```
 
-### Publication d'une version
+Pour ajouter un Mac, produire sa clé publique dans le dossier du projet :
 
-1. Créer une étiquette de version et l'envoyer : `git tag v0.1.0`, puis `git push origin v0.1.0`.
-2. Attendre la fin de la construction, dans l'onglet **Actions** du répertoire GitHub. La version apparaît en brouillon dans la page « Releases ».
-3. Sur le Mac de l'auteur, lancer `outils/signer_version.sh v0.1.0`. Le script signe le `.exe`, vérifie la signature, la joint au brouillon, puis publie la version après confirmation.
-
-La version doit être publiée par ce script seulement. Une version publiée autrement n'a pas de signature, et elle ne peut plus en recevoir.
+```
+swift outils/signer.swift cle-publique > cles-publiques/NOM-DU-MAC.pem
+```
 
 ## Licence
 

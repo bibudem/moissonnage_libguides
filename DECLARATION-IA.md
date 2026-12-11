@@ -15,7 +15,7 @@ Projet réalisé selon les consignes de l'auteur, sous sa supervision et son con
 - choisir les sources et les méthodes, après vérification;
 - préciser la terminologie et les règles de rédaction;
 - concevoir l'interface;
-- tester chaque version et écrire chaque commit.
+- tester chaque version et rédiger chaque validation (commit).
 
 **IAG (Claude)**
 

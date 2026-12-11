@@ -24,7 +24,7 @@
   :root {
     color-scheme: light;
     --fond: #ffffff; --fond-discret: #f6f8fa; --bordure: #d1d9e0;
-    --texte: #1f2328; --texte-discret: #59636e; --lien: #0969da;
+    --texte: #1f2328; --texte-discret: #59636e; --hyperlien: #0969da;
     --alerte: #d1242f; --alerte-fond: #ffebe9; --alerte-bordure: rgba(255, 129, 130, 0.4);
     --succes: #1a7f37; --succes-fond: #dafbe1; --succes-bordure: rgba(74, 194, 107, 0.4);
     --serie-1: #257de0;
@@ -32,7 +32,7 @@
   :root[data-theme="sombre"] {
     color-scheme: dark;
     --fond: #0d1117; --fond-discret: #151b23; --bordure: #3d444d;
-    --texte: #f0f6fc; --texte-discret: #9198a1; --lien: #4493f8;
+    --texte: #f0f6fc; --texte-discret: #9198a1; --hyperlien: #4493f8;
     --alerte: #f85149; --alerte-fond: rgba(248, 81, 73, 0.1); --alerte-bordure: rgba(248, 81, 73, 0.4);
     --succes: #3fb950; --succes-fond: rgba(46, 160, 67, 0.15); --succes-bordure: rgba(46, 160, 67, 0.4);
     --serie-1: #338ced;
@@ -50,10 +50,10 @@
   .sous-titre h2 { font-size: 20px; }
   .section + .section { margin-top: 40px; }
   p { margin: 0; }
-  a { color: var(--lien); text-decoration: none; }
+  a { color: var(--hyperlien); text-decoration: none; }
   a:hover { text-decoration: underline; }
   .discret { color: var(--texte-discret); font-size: 12px; }
-  :focus-visible { outline: 2px solid var(--lien); outline-offset: -2px; }
+  :focus-visible { outline: 2px solid var(--hyperlien); outline-offset: -2px; }
 
   select, input, button, textarea { height: 32px; padding: 0 12px; font: inherit; color: var(--texte);
     background: var(--fond); border: 1px solid var(--bordure); border-radius: 6px; }
@@ -61,7 +61,7 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
   button { background: var(--fond-discret); font-weight: 500; cursor: pointer; }
   button:disabled { cursor: default; opacity: 0.5; }
-  .principal { background: var(--lien); border-color: var(--lien); color: var(--fond); }
+  .principal { background: var(--hyperlien); border-color: var(--hyperlien); color: var(--fond); }
   /* Action destructive : texte rouge, fond rouge au survol (bouton « danger » de Primer). */
   .danger { color: var(--alerte); }
   /* Petite taille de bouton de Primer : 28 px de haut, texte de 12 px. */
@@ -124,6 +124,11 @@
   .compteurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 16px; }
   .compteurs dt { color: var(--texte-discret); font-size: 12px; }
   .compteurs dd { margin: 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* Une ligne par site, à partir de deux sites. */
+  #par-site { list-style: none; margin: 0 0 16px; padding: 0; font-size: 12px; color: var(--texte-discret); font-variant-numeric: tabular-nums; }
+  #par-site li { padding: 4px 0; border-top: 1px solid var(--bordure); }
+  #par-site li:last-child { border-bottom: 1px solid var(--bordure); }
+  #par-site strong { color: var(--texte); font-weight: 600; }
   .barre { height: 8px; border-radius: 6px; background: var(--fond-discret); border: 1px solid var(--bordure); overflow: hidden; margin-bottom: 16px; }
   .barre > div { height: 100%; width: 0; background: var(--serie-1); transition: width 0.3s; }
   .intitule { margin-bottom: 4px; color: var(--texte-discret); font-size: 12px; }
@@ -145,13 +150,14 @@
   #arbre [aria-expanded="true"] > .noeud .chevron svg { transform: rotate(90deg); }
   #arbre .espace { flex: none; width: 20px; }
   #arbre .libelle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texte); }
-  #arbre a.libelle:hover { color: var(--lien); }
+  #arbre a.libelle:hover { color: var(--hyperlien); }
   /* Arborescence : hauteur limitée, défilement interne, en-tête des colonnes toujours visible. */
   .defilement { max-height: 70vh; overflow-y: auto; }
   .colonnes { position: sticky; top: 0; z-index: 1; background: var(--fond); display: flex; gap: 4px; padding: 0 4px 8px; margin-bottom: 8px; border-bottom: 1px solid var(--bordure);
     color: var(--texte-discret); font-size: 12px; font-weight: 600; }
   .colonnes .col-titre { flex: 1; padding-left: 24px; }
   .col-type { flex: none; width: 136px; color: var(--texte-discret); font-size: 12px; }
+  .col-licence { flex: none; width: 112px; color: var(--texte-discret); font-size: 12px; }
   .col-contenu { flex: none; width: 160px; text-align: right; color: var(--texte-discret); font-size: 12px; font-variant-numeric: tabular-nums; }
   /* Icône (Octicon « download ») devant le nom du fichier. */
   #fichiers a { display: inline-flex; align-items: center; gap: 4px; }
@@ -214,10 +220,11 @@
       <dl class="compteurs">
         <div><dt>Guides</dt><dd id="n-guides"></dd></div>
         <div><dt>Pages</dt><dd id="n-pages"></dd></div>
-        <div><dt>Liens</dt><dd id="n-liens"></dd></div>
+        <div><dt>Hyperliens</dt><dd id="n-hyperliens"></dd></div>
         <div id="bloc-erreurs" hidden><dt>Erreurs</dt><dd id="n-erreurs"></dd></div>
         <div id="bloc-temps" hidden><dt>Temps restant</dt><dd id="n-temps"></dd></div>
       </dl>
+      <ul id="par-site" aria-label="Progression par site" hidden></ul>
       <div class="barre" role="progressbar" aria-label="Progression" aria-valuemin="0" aria-valuemax="100" id="barre-conteneur"><div id="barre"></div></div>
       <p class="intitule" id="journal-titre">Journal</p>
       <pre id="journal" aria-labelledby="journal-titre" tabindex="0"></pre>
@@ -233,7 +240,7 @@
     <div class="entete"><h3>Structure</h3></div>
     <div class="contenu">
       <div class="defilement">
-        <div class="colonnes" aria-hidden="true"><span class="col-titre">Titre</span><span class="col-type">Type</span><span class="col-contenu">Contenu</span></div>
+        <div class="colonnes" aria-hidden="true"><span class="col-titre">Titre</span><span class="col-type">Type</span><span class="col-licence">Licence</span><span class="col-contenu">Contenu</span></div>
         <ul role="tree" id="arbre" aria-label="Structure des résultats"></ul>
       </div>
     </div>
@@ -334,11 +341,23 @@
     $("statut").className = "etiquette" + (!enCours && donnees.termine ? " succes" : "");
     $("n-guides").textContent = `${c.guides_faits || 0} / ${c.guides || 0}`;
     $("n-pages").textContent = `${c.pages_faites || 0} / ${c.pages || 0}`;
-    $("n-liens").textContent = (c.liens || 0).toLocaleString("fr-CA");
+    $("n-hyperliens").textContent = (c.hyperliens || 0).toLocaleString("fr-CA");
     $("bloc-erreurs").hidden = !c.erreurs;
     $("n-erreurs").textContent = c.erreurs;
     $("bloc-temps").hidden = !enCours;
     $("n-temps").textContent = `${c.minutes_restantes || 0} min`;
+    // Une ligne par site seulement à partir de deux sites : avec un seul, elle répéterait les compteurs.
+    const sites = c.sites || [];
+    $("par-site").hidden = sites.length < 2;
+    $("par-site").replaceChildren(...sites.map((s) => {
+      const licences = [s.licences ? s.licences.split(",").join(", ") : "", s.sans_licence ? "aucune licence déclarée pour " + nombre(s.sans_licence, "guide") : ""];
+      const li = document.createElement("li");
+      li.append(Object.assign(document.createElement("strong"), { textContent: s.adresse.replace(/^https?:\/\//, "") }));
+      li.append(` · ${s.guides_faits} / ${nombre(s.guides, "guide")} · ${s.pages_faites} / ${nombre(s.pages, "page")} · ${nombre(s.hyperliens, "hyperlien")}`
+        + (licences.some(Boolean) ? " · " + licences.filter(Boolean).join(", ") : ""));
+      return li;
+    }));
+
     const total = (c.guides || 0) + (c.pages || 0);
     const pourcentage = total ? Math.round(100 * ((c.guides_faits || 0) + (c.pages_faites || 0)) / total) : 0;
     $("barre").style.width = `${pourcentage}%`;
@@ -361,7 +380,7 @@
   // Le chevron déplie ou replie; le libellé ouvre la page; les enfants sont construits à l'ouverture.
   const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  function noeud({ libelle, adresse, type, contenu, enfants }) {
+  function noeud({ libelle, adresse, type, licence, contenu, enfants }) {
     const li = document.createElement("li");
     li.setAttribute("role", "treeitem");
     const ligne = document.createElement("div");
@@ -385,6 +404,7 @@
     if (adresse) { texte.href = adresse; texte.target = "_blank"; texte.rel = "noopener"; }
     ligne.append(texte);
     ligne.append(Object.assign(document.createElement("span"), { className: "col-type", textContent: type }));
+    ligne.append(Object.assign(document.createElement("span"), { className: "col-licence", textContent: licence || "" }));
     ligne.append(Object.assign(document.createElement("span"), { className: "col-contenu", textContent: contenu || "" }));
     ligne.addEventListener("keydown", (e) => {
       if (!enfants) return;
@@ -409,12 +429,12 @@
     groupe.hidden = ouvert;
   }
 
-  // « 1 page », « 6 pages », « 2 sous-pages, 14 liens ».
+  // « 1 page », « 6 pages », « 2 sous-pages, 14 hyperliens ».
   const nombre = (n, mot) => `${n.toLocaleString("fr-CA")} ${mot}${n > 1 ? "s" : ""}`;
   const resume = (...parties) => parties.filter(([n]) => n).map(([n, mot]) => nombre(n, mot)).join(", ");
 
-  function noeudsLiens(liens) {
-    return liens.map((l) => ({ libelle: l.texte || l.adresse, adresse: l.adresse, type: "Lien" }));
+  function noeudsHyperliens(hyperliens) {
+    return hyperliens.map((l) => ({ libelle: l.texte || l.adresse, adresse: l.adresse, type: "Hyperlien" }));
   }
 
   function noeudsPages(pages, parent) {
@@ -422,8 +442,8 @@
       const sousPages = pages.filter((s) => s.parent_id === p.page_id);
       return {
         libelle: p.titre, adresse: p.adresse, type: parent ? "Sous-page" : "Page",
-        contenu: resume([sousPages.length, "sous-page"], [p.liens.length, "lien"]),
-        enfants: () => [...noeudsPages(pages, p.page_id), ...noeudsLiens(p.liens)],
+        contenu: resume([sousPages.length, "sous-page"], [p.hyperliens.length, "hyperlien"]),
+        enfants: () => [...noeudsPages(pages, p.page_id), ...noeudsHyperliens(p.hyperliens)],
       };
     });
   }
@@ -433,7 +453,7 @@
     $("arbre").replaceChildren(...sites.map((site) => noeud({
       libelle: site.adresse, adresse: site.adresse, type: "Site", contenu: nombre(site.guides.length, "guide"),
       enfants: () => site.guides.map((g) => ({
-        libelle: g.titre, adresse: g.adresse, type: g.type_de_guide || "Guide", contenu: nombre(g.pages.length, "page"),
+        libelle: g.titre, adresse: g.adresse, type: g.type_de_guide || "Guide", licence: g.licence, contenu: nombre(g.pages.length, "page"),
         enfants: () => noeudsPages(g.pages, null),
       })),
     })));

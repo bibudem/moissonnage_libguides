@@ -1,4 +1,4 @@
-"""Moissonnage d'un ou de plusieurs sites LibGuides : guides, pages, sous-pages et liens."""
+"""Moissonnage d'un ou de plusieurs sites LibGuides : guides, pages, sous-pages et hyperliens."""
 
 import argparse
 import time
@@ -76,7 +76,7 @@ def moissonner_site(base, site, limite=None, signaler=print, arret=None):
     pluriel = lambda n: "s" if n > 1 else ""
     signaler(f"{site} : {len(liste)} guide{pluriel(len(liste))}, dont {nouveaux} nouveau{'x' if nouveaux > 1 else ''}.")
 
-    # 2. Page d'accueil de chaque guide : liste des pages et liens de la première page.
+    # 2. Page d'accueil de chaque guide : liste des pages et hyperliens de la première page.
     restants = base.execute("SELECT * FROM guides WHERE site = ? AND etat = 'a_faire'", (site,)).fetchall()
     for numero, guide in enumerate(restants, 1):
         adresse = guide["adresse"]
@@ -93,9 +93,9 @@ def moissonner_site(base, site, limite=None, signaler=print, arret=None):
                     page["adresse"] = adresse  # déjà téléchargée
             stockage.ajouter_pages(base, adresse, pages)
             active = next((p for p in pages if p["active"]), pages[0])
-            stockage.enregistrer_liens(base, adresse, active["page_id"], resultat["liens"])
+            stockage.enregistrer_hyperliens(base, adresse, active["page_id"], resultat["hyperliens"])
             guide_id = pages[0].get("guide_id")
-            stockage.marquer(base, "guides", adresse, "fait", guide_id=guide_id)
+            stockage.marquer(base, "guides", adresse, "fait", guide_id=guide_id, licence=resultat["licence"])
             signaler(f"Guide {numero}/{len(restants)} : {guide['titre']} ({len(pages)} page{'s' if len(pages) > 1 else ''})")
         except Exception as erreur:
             stockage.marquer(base, "guides", adresse, "erreur")
@@ -112,7 +112,7 @@ def moissonner_site(base, site, limite=None, signaler=print, arret=None):
                 rythme.attendre()
                 resultat = analyse.analyser_page(api.lire(page["adresse"]), page["adresse"])
                 stockage.ajouter_pages(base, page["guide"], resultat["pages"])
-                stockage.enregistrer_liens(base, page["guide"], page["page_id"], resultat["liens"])
+                stockage.enregistrer_hyperliens(base, page["guide"], page["page_id"], resultat["hyperliens"])
                 signaler(f"Page : {page['titre']}")
             except Exception as erreur:
                 stockage.marquer(base, "pages", cle, "erreur")

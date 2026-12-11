@@ -1,4 +1,4 @@
-"""Enregistrement des résultats dans une base SQLite, et export en CSV et en JSON."""
+"""Enregistrement des résultats dans une base SQLite, et exportation en CSV, en JSON, en HTML et en Markdown."""
 
 import csv
 import html
@@ -11,11 +11,11 @@ CREATE TABLE IF NOT EXISTS sites (
     adresse TEXT PRIMARY KEY, site_id TEXT, serveur TEXT, delai REAL);
 CREATE TABLE IF NOT EXISTS guides (
     adresse TEXT PRIMARY KEY, site TEXT, titre TEXT, guide_id TEXT,
-    etat TEXT DEFAULT 'a_faire', type_de_guide TEXT);
+    etat TEXT DEFAULT 'a_faire', type_de_guide TEXT, licence TEXT);
 CREATE TABLE IF NOT EXISTS pages (
     guide TEXT, page_id TEXT, titre TEXT, parent_id TEXT, adresse TEXT,
     etat TEXT DEFAULT 'a_faire', PRIMARY KEY (guide, page_id));
-CREATE TABLE IF NOT EXISTS liens (
+CREATE TABLE IF NOT EXISTS hyperliens (
     numero INTEGER PRIMARY KEY AUTOINCREMENT, guide TEXT, page_id TEXT,
     adresse TEXT, texte TEXT);
 """
@@ -26,11 +26,16 @@ def ouvrir(chemin):
     Path(chemin).parent.mkdir(parents=True, exist_ok=True)
     base = sqlite3.connect(chemin)
     base.row_factory = sqlite3.Row
+    # Base créée par une version précédente : la table liens devient hyperliens.
+    tables = [t[0] for t in base.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+    if "liens" in tables and "hyperliens" not in tables:
+        base.execute("ALTER TABLE liens RENAME TO hyperliens")
     base.executescript(SCHEMA)
-    # Base créée par une version précédente : ajouter la colonne manquante.
+    # Base créée par une version précédente : ajouter les colonnes manquantes.
     colonnes = [c[1] for c in base.execute("PRAGMA table_info(guides)")]
-    if "type_de_guide" not in colonnes:
-        base.execute("ALTER TABLE guides ADD COLUMN type_de_guide TEXT")
+    for colonne in ("type_de_guide", "licence"):
+        if colonne not in colonnes:
+            base.execute(f"ALTER TABLE guides ADD COLUMN {colonne} TEXT")
     return base
 
 
@@ -55,12 +60,12 @@ def ajouter_pages(base, guide, pages):
     base.commit()
 
 
-def enregistrer_liens(base, guide, page_id, liens):
-    """Remplace les liens d'une page et la marque comme faite, en une seule opération."""
+def enregistrer_hyperliens(base, guide, page_id, hyperliens):
+    """Remplace les hyperliens d'une page et la marque comme faite, en une seule opération."""
     with base:
-        base.execute("DELETE FROM liens WHERE guide = ? AND page_id = ?", (guide, page_id))
-        base.executemany("INSERT INTO liens (guide, page_id, adresse, texte) VALUES (?, ?, ?, ?)",
-                         [(guide, page_id, l["adresse"], l["texte"]) for l in liens])
+        base.execute("DELETE FROM hyperliens WHERE guide = ? AND page_id = ?", (guide, page_id))
+        base.executemany("INSERT INTO hyperliens (guide, page_id, adresse, texte) VALUES (?, ?, ?, ?)",
+                         [(guide, page_id, l["adresse"], l["texte"]) for l in hyperliens])
         base.execute("UPDATE pages SET etat = 'fait' WHERE guide = ? AND page_id = ?",
                      (guide, page_id))
 
@@ -82,9 +87,9 @@ def a_faire(base, table):
 
 
 def exporter_csv(base, dossier):
-    """Écrit guides.csv, pages.csv et liens.csv (UTF-8 avec BOM, pour Excel)."""
+    """Écrit guides.csv, pages.csv et hyperliens.csv (UTF-8 avec BOM, pour Excel)."""
     Path(dossier).mkdir(parents=True, exist_ok=True)
-    for table in ("guides", "pages", "liens"):
+    for table in ("guides", "pages", "hyperliens"):
         curseur = base.execute(f"SELECT * FROM {table}")
         with open(Path(dossier) / f"{table}.csv", "w", newline="", encoding="utf-8-sig") as f:
             ecrivain = csv.writer(f)
@@ -93,7 +98,7 @@ def exporter_csv(base, dossier):
 
 
 def hierarchie(base):
-    """Reconstruit la hiérarchie site > guides > pages > liens. Source commune des exports."""
+    """Reconstruit la hiérarchie site > guides > pages > hyperliens. Source commune des exportations."""
     resultat = []
     for site in base.execute("SELECT * FROM sites"):
         site = dict(site)
@@ -103,8 +108,8 @@ def hierarchie(base):
             guide["pages"] = []
             for page in base.execute("SELECT * FROM pages WHERE guide = ?", (guide["adresse"],)):
                 page = dict(page)
-                page["liens"] = [dict(l) for l in base.execute(
-                    "SELECT adresse, texte FROM liens WHERE guide = ? AND page_id = ?",
+                page["hyperliens"] = [dict(l) for l in base.execute(
+                    "SELECT adresse, texte FROM hyperliens WHERE guide = ? AND page_id = ?",
                     (guide["adresse"], page["page_id"]))]
                 guide["pages"].append(page)
             site["guides"].append(guide)
@@ -123,37 +128,37 @@ def _nombre(n, mot):
 
 
 def _contenu(*parties):
-    """« 2 sous-pages, 14 liens » (les parties nulles sont omises)."""
+    """« 2 sous-pages, 14 hyperliens » (les parties nulles sont omises)."""
     return ", ".join(_nombre(n, mot) for n, mot in parties if n)
 
 
 def _arbre(sites):
-    """Parcourt la hiérarchie et produit des nœuds (niveau, titre, adresse, type, contenu)."""
+    """Parcourt la hiérarchie et produit des nœuds (niveau, titre, adresse, type, licence, contenu)."""
     for site in sites:
-        yield 0, site["adresse"], site["adresse"], "Site", _nombre(len(site["guides"]), "guide")
+        yield 0, site["adresse"], site["adresse"], "Site", "", _nombre(len(site["guides"]), "guide")
         for guide in site["guides"]:
             yield (1, guide["titre"], guide["adresse"], guide.get("type_de_guide") or "Guide",
-                   _nombre(len(guide["pages"]), "page"))
+                   guide.get("licence") or "", _nombre(len(guide["pages"]), "page"))
             yield from _pages(guide["pages"], None, 2)
 
 
 def _pages(pages, parent, niveau):
     for page in [p for p in pages if p["parent_id"] == parent]:
         sous_pages = [p for p in pages if p["parent_id"] == page["page_id"]]
-        yield (niveau, page["titre"], page["adresse"], "Sous-page" if parent else "Page",
-               _contenu((len(sous_pages), "sous-page"), (len(page["liens"]), "lien")))
+        yield (niveau, page["titre"], page["adresse"], "Sous-page" if parent else "Page", "",
+               _contenu((len(sous_pages), "sous-page"), (len(page["hyperliens"]), "hyperlien")))
         yield from _pages(pages, page["page_id"], niveau + 1)
-        for lien in page["liens"]:
-            yield niveau + 1, lien["texte"] or lien["adresse"], lien["adresse"], "Lien", ""
+        for hyperlien in page["hyperliens"]:
+            yield niveau + 1, hyperlien["texte"] or hyperlien["adresse"], hyperlien["adresse"], "Hyperlien", "", ""
 
 
 def exporter_markdown(base, chemin):
     """Écrit la structure sous forme de liste à puces indentée (structure.md)."""
     lignes = ["# Structure des guides LibGuides", ""]
-    for niveau, titre, adresse, type_, contenu in _arbre(hierarchie(base)):
+    for niveau, titre, adresse, type_, licence, contenu in _arbre(hierarchie(base)):
         titre = titre.replace("[", "\\[").replace("]", "\\]")
-        details = type_ + (f", {contenu}" if contenu else "")
-        # Adresse entre chevrons : les parenthèses qu'elle contient ne coupent pas le lien (norme CommonMark).
+        details = ", ".join(filter(None, [type_, licence, contenu]))
+        # Adresse entre chevrons : les parenthèses qu'elle contient ne coupent pas l'hyperlien (norme CommonMark).
         lignes.append(f"{'  ' * niveau}- [{titre}](<{adresse}>) ({details})")
     Path(chemin).write_text("\n".join(lignes) + "\n", encoding="utf-8")
 
@@ -162,17 +167,18 @@ GABARIT_HTML = """<!DOCTYPE html>
 <html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Structure des guides LibGuides</title>
 <style>
-  :root {{ color-scheme: light dark; --fond: #ffffff; --bordure: #d1d9e0; --texte: #1f2328; --discret: #59636e; --lien: #0969da; }}
-  @media (prefers-color-scheme: dark) {{ :root {{ --fond: #0d1117; --bordure: #3d444d; --texte: #f0f6fc; --discret: #9198a1; --lien: #4493f8; }} }}
+  :root {{ color-scheme: light dark; --fond: #ffffff; --bordure: #d1d9e0; --texte: #1f2328; --discret: #59636e; --hyperlien: #0969da; }}
+  @media (prefers-color-scheme: dark) {{ :root {{ --fond: #0d1117; --bordure: #3d444d; --texte: #f0f6fc; --discret: #9198a1; --hyperlien: #4493f8; }} }}
   body {{ max-width: 1280px; margin: 0 auto; padding: 24px; background: var(--fond); color: var(--texte);
          font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }}
   h1 {{ font-size: 20px; font-weight: 600; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--bordure); }}
-  a {{ color: var(--texte); text-decoration: none; }} a:hover {{ color: var(--lien); text-decoration: underline; }}
+  a {{ color: var(--texte); text-decoration: none; }} a:hover {{ color: var(--hyperlien); text-decoration: underline; }}
   .ligne, .colonnes {{ display: flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px; }}
   .colonnes {{ color: var(--discret); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--bordure); margin-bottom: 8px; }}
   .colonnes span:first-child {{ padding-left: 20px; }}
   .titre {{ flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
   .type {{ flex: none; width: 136px; color: var(--discret); font-size: 12px; }}
+  .licence {{ flex: none; width: 112px; color: var(--discret); font-size: 12px; }}
   .contenu {{ flex: none; width: 160px; text-align: right; color: var(--discret); font-size: 12px; }}
   summary {{ list-style: none; cursor: pointer; }} summary::-webkit-details-marker {{ display: none; }}
   summary .ligne::before, .feuille::before {{ content: ""; flex: none; width: 16px; height: 16px; }}
@@ -181,7 +187,7 @@ GABARIT_HTML = """<!DOCTYPE html>
   .enfants {{ margin-left: 11px; padding-left: 8px; border-left: 1px solid var(--bordure); }}
 </style></head><body>
 <h1>Structure des guides LibGuides</h1>
-<div class="colonnes"><span class="titre">Titre</span><span class="type">Type</span><span class="contenu">Contenu</span></div>
+<div class="colonnes"><span class="titre">Titre</span><span class="type">Type</span><span class="licence">Licence</span><span class="contenu">Contenu</span></div>
 {arbre}
 </body></html>"""
 
@@ -190,12 +196,12 @@ def exporter_html(base, chemin):
     """Écrit la structure dans une page HTML autonome, dépliable sans JavaScript (structure.html)."""
     noeuds = list(_arbre(hierarchie(base)))
     sortie, pile = [], []
-    for i, (niveau, titre, adresse, type_, contenu) in enumerate(noeuds):
+    for i, (niveau, titre, adresse, type_, licence, contenu) in enumerate(noeuds):
         while pile and pile[-1] >= niveau:  # fermer les niveaux terminés
             pile.pop()
             sortie.append("</div></details>")
         ligne = (f'<a class="titre" href="{html.escape(adresse)}" title="{html.escape(titre)}">{html.escape(titre)}</a>'
-                 f'<span class="type">{type_}</span><span class="contenu">{contenu}</span>')
+                 f'<span class="type">{type_}</span><span class="licence">{licence}</span><span class="contenu">{contenu}</span>')
         a_des_enfants = i + 1 < len(noeuds) and noeuds[i + 1][0] > niveau
         if a_des_enfants:
             ouvert = " open" if niveau == 0 else ""
