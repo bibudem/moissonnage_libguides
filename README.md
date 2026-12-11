@@ -18,24 +18,43 @@ Le programme fonctionne sur l'ordinateur de l'utilisateur. Son interface s'affic
 
 ## Installation
 
-### Windows
+Deux versions existent :
 
-1. Télécharger `moissonnage_libguides.exe` à partir de la page « Releases » du répertoire GitHub.
-2. Ouvrir le fichier par un double-clic.
-3. Si Windows affiche « Windows a protégé votre ordinateur », cliquer sur **Informations complémentaires**, puis sur **Exécuter quand même**.
+- version Python : installation par une commande, sans avertissement de sécurité, pour Windows et macOS;
+- version `.exe` : un seul fichier, sans Python, pour Windows.
 
-Cette version contient Python. Aucune autre installation n'est nécessaire.
-
-### macOS, ou Windows avec Python
+### Version Python
 
 Cette version exige Python 3.8 ou une version plus récente.
 
 1. Installer Python à partir de la page [Python, « Downloads »](https://www.python.org/downloads/).
-2. Sur la page du répertoire GitHub, cliquer sur **Code**, puis sur **Download ZIP**.
-3. Extraire le fichier `.zip`.
-4. Dans le dossier extrait, ouvrir `Lancer sur Mac.command` ou `Lancer sur Windows.bat` par un double-clic.
+2. Ouvrir PowerShell (Windows) ou le Terminal (macOS).
+3. Taper la commande d'installation.
 
-Au premier lancement, macOS peut bloquer `Lancer sur Mac.command`. Pour l'autoriser, faire un clic droit sur le fichier, puis cliquer sur **Ouvrir**.
+Sous Windows :
+
+```
+py -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.2.zip
+```
+
+Sous macOS :
+
+```
+python3 -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.2.zip
+```
+
+Pour lancer le programme, taper `py -m moissonnage_libguides` (Windows) ou `python3 -m moissonnage_libguides` (macOS). L'interface s'ouvre dans le navigateur.
+
+Pour installer une nouvelle version, taper la même commande d'installation, avec le numéro de la nouvelle version.
+
+### Version .exe
+
+1. Télécharger `moissonnage_libguides.exe` à partir de la page « Releases » du répertoire GitHub.
+2. Si le navigateur bloque le téléchargement, conserver le fichier à partir de la liste des téléchargements.
+3. Ouvrir le fichier par un double-clic.
+4. Si Windows affiche « Windows a protégé votre ordinateur », cliquer sur **Informations complémentaires**, puis sur **Exécuter quand même**.
+
+Windows affiche ces avertissements pour un fichier téléchargé peu répandu. La version Python n'a pas ces avertissements, parce que pip télécharge le programme lui-même, sans le navigateur.
 
 ## Fonctionnement
 
@@ -85,8 +104,8 @@ Au téléchargement, le nom de chaque fichier commence par la date du moissonnag
 
 Les fichiers sont aussi conservés sur l'ordinateur :
 
-- version `.exe` : dossier `Documents\Moissonnage de LibGuides`;
-- version Python : dossier `resultats` du programme.
+- version Python et version `.exe` : dossier `Documents/Moissonnage de LibGuides`;
+- copie du répertoire GitHub : dossier `resultats` du projet.
 
 Le fichier `structure.json` s'ouvre dans Firefox, qui affiche une arborescence dépliable. Il s'importe aussi dans OpenRefine ou dans Excel, par Power Query.
 
@@ -126,6 +145,7 @@ Le dossier `programme` contient les modules suivants :
 | `serveur.py` | Serveur Web local, qui sert l'interface et pilote le moissonnage. |
 | `documents.py` | Affichage du README, de la licence et de la déclaration dans l'interface. |
 | `chemins.py` | Emplacement des fichiers du programme et des résultats. |
+| `__main__.py` | Démarrage de la version Python installée avec pip. |
 | `interface` | Page de l'interface et logos. |
 
 ### Étapes du moissonnage d'un site
@@ -144,9 +164,15 @@ Les liens retenus sont ceux des boîtes de contenu des pages (classe `s-lib-box-
 
 Le programme enregistre chaque guide, chaque page et chaque lien dans la base `moissonnage.sqlite`, dès son extraction. L'état de chaque guide et de chaque page permet de reprendre un moissonnage interrompu.
 
+### Version Python
+
+Le fichier `pyproject.toml` décrit le paquet installé par pip. Le dossier `programme` est installé sous le nom `moissonnage_libguides`. Le README, la licence et la déclaration ne sont pas installés : l'interface les affiche sur GitHub.
+
+Une copie du répertoire GitHub fonctionne aussi sans installation, avec `Lancer sur Mac.command` ou `Lancer sur Windows.bat`.
+
 ### Ligne de commande
 
-Le moissonnage fonctionne aussi sans l'interface :
+Dans une copie du répertoire GitHub, le moissonnage fonctionne aussi sans l'interface :
 
 ```
 python3 programme/moissonnage.py boite-outils.bib.umontreal.ca --limite 3

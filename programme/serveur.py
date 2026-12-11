@@ -103,6 +103,12 @@ class Gestionnaire(BaseHTTPRequestHandler):
             contenu = documents.page(chemin[11:])
             if contenu:
                 return self._envoyer(200, contenu.encode(), TYPES_MIME[".html"])
+            if chemin[11:] in documents.DOCUMENTS:
+                # Installation avec pip : le document est affiché sur GitHub.
+                self.send_response(302)
+                self.send_header("Location", "https://github.com/bibudem/moissonnage_libguides/blob/main/" + chemin[11:])
+                self.end_headers()
+                return
         if chemin.startswith("/resultats/") and chemin[11:] in FICHIERS_RESULTATS:
             fichier = moissonnage.DOSSIER_RESULTATS / chemin[11:]
             if fichier.exists():

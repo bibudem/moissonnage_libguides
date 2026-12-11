@@ -12,3 +12,4 @@ resultats/
 build/
 dist/
 *.spec
+*.egg-info/

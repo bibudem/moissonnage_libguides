@@ -95,8 +95,11 @@ def markdown_vers_html(source):
 
 def page(nom):
     """Retourne la page HTML d'un document du projet, ou None s'il n'existe pas."""
+    # Installation avec pip : les documents ne sont pas installés (voir serveur.py).
+    if nom not in DOCUMENTS or not (chemins.FIGE or chemins.SOURCE):
+        return None
     fichier = RACINE / nom
-    if nom not in DOCUMENTS or not fichier.exists():
+    if not fichier.exists():
         return None
     source = fichier.read_text(encoding="utf-8")
     if nom.endswith(".md"):

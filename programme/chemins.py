@@ -1,8 +1,10 @@
 """Emplacements des fichiers du programme et des résultats.
 
-Deux cas :
-- depuis le code (python3 serveur.py) : tout est dans le dossier du projet;
-- version .exe (PyInstaller) : les fichiers du programme sont dans le paquet,
+Trois cas :
+- copie du répertoire GitHub (python3 programme/serveur.py) : tout est dans le dossier du projet;
+- installation avec pip : le programme est dans les paquets de Python,
+  et les résultats vont dans le dossier Documents de l'utilisateur;
+- version .exe (PyInstaller) : le programme est dans le fichier .exe,
   et les résultats vont dans le dossier Documents de l'utilisateur.
 """
 
@@ -12,9 +14,15 @@ from pathlib import Path
 # Vrai dans la version .exe produite par PyInstaller.
 FIGE = getattr(sys, "frozen", False)
 
-# Racine des fichiers du programme : README, licence, interface.
-RACINE = Path(sys._MEIPASS) if FIGE else Path(__file__).resolve().parent.parent
-INTERFACE = RACINE / "programme" / "interface"
+# Dossier des modules et de l'interface.
+PROGRAMME = Path(sys._MEIPASS) / "programme" if FIGE else Path(__file__).resolve().parent
+INTERFACE = PROGRAMME / "interface"
+
+# Racine des fichiers du projet : README, licence, déclaration d'IA.
+RACINE = PROGRAMME.parent
+
+# Vrai dans une copie du répertoire GitHub, reconnue à son fichier pyproject.toml.
+SOURCE = not FIGE and (RACINE / "pyproject.toml").exists()
 
 
 def _documents():
@@ -30,4 +38,4 @@ def _documents():
     return Path.home() / "Documents"
 
 
-RESULTATS = _documents() / "Moissonnage de LibGuides" if FIGE else RACINE / "resultats"
+RESULTATS = RACINE / "resultats" if SOURCE else _documents() / "Moissonnage de LibGuides"
