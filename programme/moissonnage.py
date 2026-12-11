@@ -103,7 +103,7 @@ def moissonner_site(base, site, limite=None, signaler=print, arret=None):
 
     # 3. Autres pages et sous-pages. Une page peut en révéler d'autres : on boucle.
     while restants := pages_a_faire(base, site):
-        for numero, page in enumerate(restants, 1):
+        for page in restants:
             cle = (page["guide"], page["page_id"])
             if not robots.permis(regles, page["adresse"]):
                 stockage.marquer(base, "pages", cle, "interdit")
@@ -113,7 +113,7 @@ def moissonner_site(base, site, limite=None, signaler=print, arret=None):
                 resultat = analyse.analyser_page(api.lire(page["adresse"]), page["adresse"])
                 stockage.ajouter_pages(base, page["guide"], resultat["pages"])
                 stockage.enregistrer_liens(base, page["guide"], page["page_id"], resultat["liens"])
-                signaler(f"Page {numero}/{len(restants)} : {page['titre']}")
+                signaler(f"Page : {page['titre']}")
             except Exception as erreur:
                 stockage.marquer(base, "pages", cle, "erreur")
                 signaler(f"Erreur pour la page {page['adresse']} : {erreur}")

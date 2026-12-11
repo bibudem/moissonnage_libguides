@@ -34,13 +34,13 @@ Cette version exige Python 3.8 ou une version plus récente.
 Sous Windows :
 
 ```
-py -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.2.zip
+py -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.3.zip
 ```
 
 Sous macOS :
 
 ```
-python3 -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.2.zip
+python3 -m pip install https://github.com/bibudem/moissonnage_libguides/archive/refs/tags/v0.1.3.zip
 ```
 
 Pour lancer le programme, taper `py -m moissonnage_libguides` (Windows) ou `python3 -m moissonnage_libguides` (macOS). L'interface s'ouvre dans le navigateur.
