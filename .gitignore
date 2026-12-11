@@ -7,3 +7,8 @@ __pycache__/
 
 # Documents produits par le programme
 resultats/
+
+# Fichiers de construction de PyInstaller
+build/
+dist/
+*.spec

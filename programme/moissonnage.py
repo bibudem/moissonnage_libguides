@@ -5,11 +5,12 @@ import time
 from pathlib import Path
 
 import api
+import chemins
 import guides as analyse
 import robots
 import stockage
 
-DOSSIER_RESULTATS = Path(__file__).resolve().parent.parent / "resultats"
+DOSSIER_RESULTATS = chemins.RESULTATS
 
 
 class Interruption(BaseException):

@@ -1,0 +1,57 @@
+# Construit « moissonnage_libguides.exe » pour Windows, avec Python intégré (PyInstaller),
+# puis vérifie que le programme démarre et répond.
+# Déclenchement : publication d'une étiquette de version (v1.0.0, etc.) ou bouton « Run workflow ».
+name: Version Windows
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # nécessaire pour joindre le .exe à la version publiée
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer PyInstaller (construction seulement)
+        run: pip install pyinstaller
+
+      - name: Construire le .exe
+        run: >
+          pyinstaller --onefile --name moissonnage_libguides
+          --add-data "programme/interface;programme/interface"
+          --add-data "README.md;."
+          --add-data "LICENSE;."
+          --add-data "DECLARATION-IA.md;."
+          programme/serveur.py
+
+      - name: Vérifier que le programme démarre et répond
+        shell: pwsh
+        run: |
+          $programme = Start-Process -FilePath "dist/moissonnage_libguides.exe" -PassThru
+          Start-Sleep -Seconds 15
+          $page = Invoke-WebRequest -Uri "http://127.0.0.1:8765/" -UseBasicParsing
+          $etat = Invoke-WebRequest -Uri "http://127.0.0.1:8765/etat" -UseBasicParsing
+          Stop-Process -Id $programme.Id
+          if ($page.StatusCode -ne 200 -or $etat.StatusCode -ne 200) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Moissonnage-de-LibGuides-Windows
+          path: dist/moissonnage_libguides.exe
+
+      # Version publiée (étiquette v…) : le .exe est joint à la page « Releases »,
+      # où il se télécharge sans compte GitHub.
+      - name: Joindre le .exe à la version publiée
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" "dist/moissonnage_libguides.exe" --title "${{ github.ref_name }}" --generate-notes

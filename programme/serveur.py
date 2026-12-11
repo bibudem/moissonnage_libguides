@@ -8,11 +8,12 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import chemins
 import documents
 import moissonnage
 import stockage
 
-DOSSIER_INTERFACE = Path(__file__).resolve().parent / "interface"
+DOSSIER_INTERFACE = chemins.INTERFACE
 BASE = moissonnage.DOSSIER_RESULTATS / "moissonnage.sqlite"
 # Tableaux, puis la structure dans trois formats.
 FICHIERS_RESULTATS = ["guides.csv", "pages.csv", "liens.csv", "structure.json", "structure.html", "structure.md"]

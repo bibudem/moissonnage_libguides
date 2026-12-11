@@ -2,9 +2,9 @@
 
 import html
 import re
-from pathlib import Path
+import chemins
 
-RACINE = Path(__file__).resolve().parent.parent
+RACINE = chemins.RACINE
 DOCUMENTS = {"README.md": "Documentation", "LICENSE": "Licence", "DECLARATION-IA.md": "Utilisation de l'IA"}
 
 GABARIT = """<!DOCTYPE html>
