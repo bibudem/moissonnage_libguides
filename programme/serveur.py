@@ -151,9 +151,9 @@ class Gestionnaire(BaseHTTPRequestHandler):
             threading.Thread(target=moissonner, daemon=True,
                              args=(sites, demande.get("limite"))).start()
             return self._json({"ok": True})
-        if self.path == "/effacer":
+        if self.path == "/supprimer":
             if etat["en_cours"]:
-                return self._json({"erreur": "Arrêter le moissonnage avant d'effacer les résultats."}, 409)
+                return self._json({"erreur": "Arrêter le moissonnage avant de supprimer les résultats."}, 409)
             for nom in ["moissonnage.sqlite", *FICHIERS_RESULTATS]:
                 (moissonnage.DOSSIER_RESULTATS / nom).unlink(missing_ok=True)
             etat["messages"].clear()

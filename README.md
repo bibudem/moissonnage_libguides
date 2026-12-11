@@ -52,7 +52,7 @@ Au lancement, une invite de commandes s'ouvre, puis l'interface s'affiche dans l
 4. Suivre l'avancement dans la section « Progression ».
 5. À la fin, télécharger les fichiers de la section « Fichiers ».
 
-Le bouton **Arrêter** interrompt le moissonnage. Le bouton **Lancer** le reprend là où il s'est arrêté, et ajoute les guides publiés depuis le moissonnage précédent. Le bouton **Effacer les résultats** supprime les résultats : le moissonnage suivant recommence au début.
+Le bouton **Arrêter** interrompt le moissonnage. Le bouton **Lancer** le reprend là où il s'est arrêté, et ajoute les guides publiés depuis le moissonnage précédent. Le bouton **Supprimer les résultats** supprime les fichiers et la structure : le moissonnage suivant recommence au début.
 
 ## Résultats
 

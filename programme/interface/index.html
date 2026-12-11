@@ -27,6 +27,7 @@
     --texte: #1f2328; --texte-discret: #59636e; --hyperlien: #0969da;
     --alerte: #d1242f; --alerte-fond: #ffebe9; --alerte-bordure: rgba(255, 129, 130, 0.4);
     --succes: #1a7f37; --succes-fond: #dafbe1; --succes-bordure: rgba(74, 194, 107, 0.4);
+    --attention: #9a6700; --attention-bordure: rgba(212, 167, 44, 0.4);
     --serie-1: #257de0;
   }
   :root[data-theme="sombre"] {
@@ -35,6 +36,7 @@
     --texte: #f0f6fc; --texte-discret: #9198a1; --hyperlien: #4493f8;
     --alerte: #f85149; --alerte-fond: rgba(248, 81, 73, 0.1); --alerte-bordure: rgba(248, 81, 73, 0.4);
     --succes: #3fb950; --succes-fond: rgba(46, 160, 67, 0.15); --succes-bordure: rgba(46, 160, 67, 0.4);
+    --attention: #d29922; --attention-bordure: rgba(187, 128, 9, 0.4);
     --serie-1: #338ced;
   }
   * { box-sizing: border-box; }
@@ -66,6 +68,7 @@
   .danger { color: var(--alerte); }
   /* Petite taille de bouton de Primer : 28 px de haut, texte de 12 px. */
   .petit { height: 28px; padding: 0 8px; font-size: 12px; }
+  .avec-icone { display: inline-flex; align-items: center; gap: 4px; }
   .danger:hover { background: var(--alerte); border-color: var(--alerte); color: var(--fond); }
 
   /* Fenêtre de confirmation (composant Dialog de Primer). */
@@ -115,7 +118,8 @@
   #limite { width: 6em; }
   .legende { margin-top: 4px; color: var(--texte-discret); font-size: 12px; }
   .obligatoire { color: var(--alerte); }
-  .validation { margin-top: 4px; color: var(--alerte); font-size: 12px; font-weight: 600; }
+  .validation { display: flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--alerte); font-size: 12px; font-weight: 600; }
+  .validation .octicon { width: 12px; height: 12px; }
   [aria-invalid="true"] { border-color: var(--alerte); }
   /* Champs en lecture seule pendant le moissonnage. */
   textarea[readonly], input[readonly] { background: var(--fond-discret); color: var(--texte-discret); }
@@ -140,12 +144,22 @@
   .etiquette.alerte { color: var(--alerte); background: var(--alerte-fond); border-color: var(--alerte-bordure); }
   #message { margin-top: 12px; padding: 8px 12px; border-radius: 6px; color: var(--alerte); background: var(--alerte-fond); border: 1px solid var(--alerte-bordure); }
 
+  /* Étiquette (composant Label de Primer) : icône et texte, jamais la couleur seule. */
+  .label { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; border: 1px solid; border-radius: 2em;
+    font-size: 12px; font-weight: 500; line-height: 18px; white-space: nowrap; }
+  .label .octicon { width: 12px; height: 12px; }
+  .label.succes { color: var(--succes); border-color: var(--succes-bordure); }
+  .label.attention { color: var(--attention); border-color: var(--attention-bordure); }
+  #par-site .label { margin-left: 4px; vertical-align: middle; }
+
   #arbre, #arbre ul { list-style: none; margin: 0; padding: 0; }
+  #arbre [role="treeitem"]:focus { outline: none; }
+  #arbre [role="treeitem"]:focus-visible > .noeud { outline: 2px solid var(--hyperlien); outline-offset: -2px; }
   #arbre ul { margin-left: 11px; padding-left: 8px; border-left: 1px solid var(--bordure); }
   #arbre .noeud { display: flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px; border-radius: 6px; }
   #arbre .noeud:hover { background: var(--fond-discret); }
   #arbre .chevron { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px;
-    padding: 0; border: 0; background: none; color: var(--texte-discret); }
+    color: var(--texte-discret); cursor: pointer; }
   #arbre .chevron svg { width: 16px; height: 16px; transition: transform 0.1s; }
   #arbre [aria-expanded="true"] > .noeud .chevron svg { transform: rotate(90deg); }
   #arbre .espace { flex: none; width: 20px; }
@@ -157,7 +171,7 @@
     color: var(--texte-discret); font-size: 12px; font-weight: 600; }
   .colonnes .col-titre { flex: 1; padding-left: 24px; }
   .col-type { flex: none; width: 136px; color: var(--texte-discret); font-size: 12px; }
-  .col-licence { flex: none; width: 112px; color: var(--texte-discret); font-size: 12px; }
+  .col-licence { flex: none; width: 136px; color: var(--texte-discret); font-size: 12px; }
   .col-contenu { flex: none; width: 160px; text-align: right; color: var(--texte-discret); font-size: 12px; font-variant-numeric: tabular-nums; }
   /* Icône (Octicon « download ») devant le nom du fichier. */
   #fichiers a { display: inline-flex; align-items: center; gap: 4px; }
@@ -192,7 +206,7 @@
         <label for="sites">Sites LibGuides <span class="obligatoire" aria-hidden="true">*</span></label>
         <textarea id="sites" required aria-describedby="sites-legende sites-erreur" placeholder="boite-outils.bib.umontreal.ca&#10;libguides.utk.edu"></textarea>
         <p class="legende" id="sites-legende">Inscrire une adresse par ligne</p>
-        <p class="validation" id="sites-erreur" hidden>Saisir au moins une adresse de site</p>
+        <p class="validation" id="sites-erreur" hidden><svg class="octicon" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.855.708c.5-.896 1.79-.896 2.29 0l4.675 8.351a1.312 1.312 0 0 1-1.146 1.954H1.33A1.313 1.313 0 0 1 .183 9.058ZM7 7V3H5v4Zm-1 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"/></svg>Saisir au moins une adresse de site</p>
       </div>
       <div>
         <label class="case"><input type="checkbox" id="limiter" aria-describedby="limite-legende"> Limiter le nombre de guides par site</label>
@@ -212,7 +226,7 @@
   </section>
 
   <section class="section" id="resultats" aria-labelledby="titre-resultats" hidden>
-  <div class="sous-titre"><h2 id="titre-resultats">Résultats</h2><button type="button" class="danger petit" id="effacer">Effacer les résultats</button></div>
+  <div class="sous-titre"><h2 id="titre-resultats">Résultats</h2><button type="button" class="danger petit avec-icone" id="supprimer"><svg class="octicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 1.75V3h2.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H5V1.75C5 .784 5.784 0 6.75 0h2.5C10.216 0 11 .784 11 1.75ZM4.496 6.675l.66 6.6a.25.25 0 0 0 .249.225h5.19a.25.25 0 0 0 .249-.225l.66-6.6a.75.75 0 0 1 1.492.149l-.66 6.6A1.748 1.748 0 0 1 10.595 15h-5.19a1.75 1.75 0 0 1-1.741-1.575l-.66-6.6a.75.75 0 1 1 1.492-.15ZM6.5 1.75V3h3V1.75a.25.25 0 0 0-.25-.25h-2.5a.25.25 0 0 0-.25.25Z"/></svg>Supprimer les résultats</button></div>
 
   <section class="boite" id="progression" hidden>
     <div class="entete"><h3>Progression</h3><span class="etiquette" id="statut"></span></div>
@@ -249,11 +263,11 @@
 </main>
 
 <dialog id="confirmation" aria-labelledby="confirmation-titre">
-  <div class="dialogue-entete"><h2 id="confirmation-titre">Effacer les résultats?</h2></div>
+  <div class="dialogue-entete"><h2 id="confirmation-titre">Supprimer les résultats?</h2></div>
   <div class="dialogue-corps"><p>Les fichiers et la structure seront supprimés. Le prochain moissonnage recommencera au début, au lieu de reprendre le précédent.</p></div>
   <div class="dialogue-pied">
     <button type="button" id="annuler">Annuler</button>
-    <button type="button" class="danger" id="confirmer">Effacer</button>
+    <button type="button" class="danger" id="confirmer">Supprimer les résultats</button>
   </div>
 </dialog>
 
@@ -303,12 +317,12 @@
     actualiser();
   });
 
-  // Effacement : confirmation dans une fenêtre, puis suppression par le serveur.
-  $("effacer").addEventListener("click", () => $("confirmation").showModal());
+  // Suppression : confirmation dans une fenêtre, puis suppression par le serveur.
+  $("supprimer").addEventListener("click", () => $("confirmation").showModal());
   $("annuler").addEventListener("click", () => $("confirmation").close());
   $("confirmer").addEventListener("click", async () => {
     $("confirmation").close();
-    const reponse = await fetch("/effacer", { method: "POST" });
+    const reponse = await fetch("/supprimer", { method: "POST" });
     if (!reponse.ok) afficherMessage((await reponse.json()).erreur);
     $("arbre").replaceChildren();
     $("structure").hidden = true;
@@ -332,7 +346,7 @@
 
     $("lancer").hidden = enCours;
     $("arreter").hidden = !enCours;
-    $("effacer").hidden = enCours;
+    $("supprimer").hidden = enCours;
     $("sites").readOnly = $("limite").readOnly = enCours;
     $("limiter").disabled = enCours; // une case à cocher n'a pas de mode lecture seule
 
@@ -350,11 +364,11 @@
     const sites = c.sites || [];
     $("par-site").hidden = sites.length < 2;
     $("par-site").replaceChildren(...sites.map((s) => {
-      const licences = [s.licences ? s.licences.split(",").join(", ") : "", s.sans_licence ? "aucune licence déclarée pour " + nombre(s.sans_licence, "guide") : ""];
       const li = document.createElement("li");
       li.append(Object.assign(document.createElement("strong"), { textContent: s.adresse.replace(/^https?:\/\//, "") }));
-      li.append(` · ${s.guides_faits} / ${nombre(s.guides, "guide")} · ${s.pages_faites} / ${nombre(s.pages, "page")} · ${nombre(s.hyperliens, "hyperlien")}`
-        + (licences.some(Boolean) ? " · " + licences.filter(Boolean).join(", ") : ""));
+      li.append(` · ${s.guides_faits} / ${nombre(s.guides, "guide")} · ${s.pages_faites} / ${nombre(s.pages, "page")} · ${nombre(s.hyperliens, "hyperlien")}`);
+      for (const licence of s.licences ? s.licences.split(",") : []) li.append(etiquetteLicence(licence));
+      if (s.sans_licence) li.append(etiquetteLicence(null, s.sans_licence));
       return li;
     }));
 
@@ -376,24 +390,38 @@
     $("fichiers").innerHTML = donnees.fichiers.map((nom) => `<li><a href="/resultats/${nom}" download><svg class="octicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14Z"></path><path d="M7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06l1.97 1.969Z"></path></svg>${nom}</a></li>`).join("");
   }
 
-  // Arborescence des résultats (consignes du composant TreeView de Primer).
-  // Le chevron déplie ou replie; le libellé ouvre la page; les enfants sont construits à l'ouverture.
-  const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // Étiquette de licence : icône et texte (composant Label de Primer).
+  const ICONE_LICENCE = '<svg class="octicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.75.75V2h.985c.304 0 .603.08.867.231l1.29.736c.038.022.08.033.124.033h2.234a.75.75 0 0 1 0 1.5h-.427l2.111 4.692a.75.75 0 0 1-.154.838l-.53-.53.529.531-.001.002-.002.002-.006.006-.006.005-.01.01-.045.04c-.21.176-.441.327-.686.45C14.556 10.78 13.88 11 13 11a4.498 4.498 0 0 1-2.023-.454 3.544 3.544 0 0 1-.686-.45l-.045-.04-.016-.015-.006-.006-.004-.004v-.001a.75.75 0 0 1-.154-.838L12.178 4.5h-.162c-.305 0-.604-.079-.868-.231l-1.29-.736a.245.245 0 0 0-.124-.033H8.75V13h2.5a.75.75 0 0 1 0 1.5h-6.5a.75.75 0 0 1 0-1.5h2.5V3.5h-.984a.245.245 0 0 0-.124.033l-1.289.737c-.265.15-.564.23-.869.23h-.162l2.112 4.692a.75.75 0 0 1-.154.838l-.53-.53.529.531-.001.002-.002.002-.006.006-.016.015-.045.04c-.21.176-.441.327-.686.45C4.556 10.78 3.88 11 3 11a4.498 4.498 0 0 1-2.023-.454 3.544 3.544 0 0 1-.686-.45l-.045-.04-.016-.015-.006-.006-.004-.004v-.001a.75.75 0 0 1-.154-.838L2.178 4.5H1.75a.75.75 0 0 1 0-1.5h2.234a.249.249 0 0 0 .125-.033l1.288-.737c.265-.15.564-.23.869-.23h.984V.75a.75.75 0 0 1 1.5 0Zm2.945 8.477c.285.135.718.273 1.305.273s1.02-.138 1.305-.273L13 6.327Zm-10 0c.285.135.718.273 1.305.273s1.02-.138 1.305-.273L3 6.327Z"/></svg>';
+  const ICONE_ALERTE = '<svg class="octicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg>';
+  function etiquetteLicence(licence, guides) {
+    const etiquette = document.createElement("span");
+    etiquette.className = "label " + (licence ? "succes" : "attention");
+    etiquette.innerHTML = licence ? ICONE_LICENCE : ICONE_ALERTE;
+    etiquette.append(licence || "Aucune licence" + (guides ? ` (${nombre(guides, "guide")})` : ""));
+    return etiquette;
+  }
 
-  function noeud({ libelle, adresse, type, licence, contenu, enfants }) {
+  // Arborescence des résultats : patron TreeView de Primer et de WAI-ARIA (« Tree View Pattern »).
+  // Un seul élément de l'arborescence est dans l'ordre de tabulation (tabindex mobile). Au clavier :
+  // Bas et Haut passent à l'élément visible suivant ou précédent; Droite déplie, puis passe au premier enfant;
+  // Gauche replie, puis remonte au parent; Début et Fin vont au premier et au dernier élément visible;
+  // Entrée ouvre la page dans un nouvel onglet. Les enfants sont construits à la première ouverture.
+  const CHEVRON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042L9.94 8 6.22 4.28a.75.75 0 0 1 0-1.06Z"/></svg>';
+
+  function noeud({ libelle, adresse, type, licence, contenu, enfants }, niveau) {
     const li = document.createElement("li");
     li.setAttribute("role", "treeitem");
+    li.setAttribute("aria-level", niveau);
+    li.tabIndex = -1;
+    li.adresse = adresse;
+    li.enfants = enfants;
     const ligne = document.createElement("div");
     ligne.className = "noeud";
     if (enfants) {
       li.setAttribute("aria-expanded", "false");
-      const bouton = document.createElement("button");
-      bouton.type = "button";
-      bouton.className = "chevron";
-      bouton.setAttribute("aria-label", "Déplier");
-      bouton.innerHTML = CHEVRON;
-      bouton.addEventListener("click", () => basculer(li, enfants));
-      ligne.append(bouton);
+      const chevron = Object.assign(document.createElement("span"), { className: "chevron", innerHTML: CHEVRON });
+      chevron.addEventListener("click", (e) => { e.stopPropagation(); focaliser(li); basculer(li); });
+      ligne.append(chevron);
     } else {
       ligne.append(Object.assign(document.createElement("span"), { className: "espace" }));
     }
@@ -401,33 +429,64 @@
     texte.className = "libelle";
     texte.textContent = libelle;
     texte.title = libelle;
-    if (adresse) { texte.href = adresse; texte.target = "_blank"; texte.rel = "noopener"; }
+    if (adresse) { texte.href = adresse; texte.target = "_blank"; texte.rel = "noopener"; texte.tabIndex = -1; }
     ligne.append(texte);
     ligne.append(Object.assign(document.createElement("span"), { className: "col-type", textContent: type }));
-    ligne.append(Object.assign(document.createElement("span"), { className: "col-licence", textContent: licence || "" }));
+    const colonneLicence = Object.assign(document.createElement("span"), { className: "col-licence" });
+    if (licence) colonneLicence.append(licence);
+    ligne.append(colonneLicence);
     ligne.append(Object.assign(document.createElement("span"), { className: "col-contenu", textContent: contenu || "" }));
-    ligne.addEventListener("keydown", (e) => {
-      if (!enfants) return;
-      const ouvert = li.getAttribute("aria-expanded") === "true";
-      if ((e.key === "ArrowRight" && !ouvert) || (e.key === "ArrowLeft" && ouvert)) { e.preventDefault(); basculer(li, enfants); }
-    });
+    ligne.addEventListener("click", () => focaliser(li));
     li.append(ligne);
     return li;
   }
 
-  function basculer(li, enfants) {
+  function focaliser(li) {
+    $("arbre").querySelectorAll('[role="treeitem"][tabindex="0"]').forEach((el) => { el.tabIndex = -1; });
+    li.tabIndex = 0;
+    li.focus();
+  }
+
+  function basculer(li) {
     const ouvert = li.getAttribute("aria-expanded") === "true";
     li.setAttribute("aria-expanded", String(!ouvert));
-    li.querySelector(".chevron").setAttribute("aria-label", ouvert ? "Déplier" : "Replier");
     let groupe = li.querySelector(":scope > ul");
     if (!groupe) {
       groupe = document.createElement("ul");
       groupe.setAttribute("role", "group");
-      groupe.append(...enfants().map(noeud));
+      const niveau = Number(li.getAttribute("aria-level")) + 1;
+      groupe.append(...li.enfants().map((enfant) => noeud(enfant, niveau)));
       li.append(groupe);
     }
     groupe.hidden = ouvert;
   }
+
+  $("arbre").addEventListener("keydown", (e) => {
+    const li = e.target.closest('[role="treeitem"]');
+    if (!li) return;
+    const visibles = [...$("arbre").querySelectorAll('[role="treeitem"]')].filter((el) => !el.parentElement.closest('[role="group"][hidden]'));
+    const position = visibles.indexOf(li);
+    const ouvert = li.getAttribute("aria-expanded") === "true";
+    let cible;
+    switch (e.key) {
+      case "ArrowDown": cible = visibles[position + 1]; break;
+      case "ArrowUp": cible = visibles[position - 1]; break;
+      case "Home": cible = visibles[0]; break;
+      case "End": cible = visibles[visibles.length - 1]; break;
+      case "ArrowRight":
+        if (li.enfants && !ouvert) basculer(li);
+        else if (ouvert) cible = li.querySelector(':scope > ul > [role="treeitem"]');
+        break;
+      case "ArrowLeft":
+        if (ouvert) basculer(li);
+        else cible = li.parentElement.closest('[role="treeitem"]');
+        break;
+      case "Enter": if (li.adresse) window.open(li.adresse, "_blank", "noopener"); break;
+      default: return;
+    }
+    e.preventDefault();
+    if (cible) focaliser(cible);
+  });
 
   // « 1 page », « 6 pages », « 2 sous-pages, 14 hyperliens ».
   const nombre = (n, mot) => `${n.toLocaleString("fr-CA")} ${mot}${n > 1 ? "s" : ""}`;
@@ -453,10 +512,14 @@
     $("arbre").replaceChildren(...sites.map((site) => noeud({
       libelle: site.adresse, adresse: site.adresse, type: "Site", contenu: nombre(site.guides.length, "guide"),
       enfants: () => site.guides.map((g) => ({
-        libelle: g.titre, adresse: g.adresse, type: g.type_de_guide || "Guide", licence: g.licence, contenu: nombre(g.pages.length, "page"),
+        libelle: g.titre, adresse: g.adresse, type: g.type_de_guide || "Guide",
+        licence: g.licence ? etiquetteLicence(g.licence) : g.etat === "fait" ? etiquetteLicence(null) : null,
+        contenu: nombre(g.pages.length, "page"),
         enfants: () => noeudsPages(g.pages, null),
       })),
-    })));
+    }, 1)));
+    const premier = $("arbre").querySelector('[role="treeitem"]');
+    if (premier) premier.tabIndex = 0;
   }
 
   actualiser();
