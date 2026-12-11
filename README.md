@@ -184,6 +184,8 @@ gh attestation verify moissonnage_libguides.exe --repo bibudem/moissonnage_libgu
 2. Attendre la fin de la construction, dans l'onglet **Actions** du répertoire GitHub. La version apparaît en brouillon dans la page « Releases ».
 3. Sur le Mac de l'auteur, lancer `outils/signer_version.sh v0.1.0`. Le script signe le `.exe`, vérifie la signature, la joint au brouillon, puis publie la version après confirmation.
 
+La version doit être publiée par ce script seulement. Une version publiée autrement n'a pas de signature, et elle ne peut plus en recevoir.
+
 ## Licence
 
 Le code est publié sous licence MIT. Les logos des Bibliothèques de l'Université de Montréal sont exclus de cette licence.

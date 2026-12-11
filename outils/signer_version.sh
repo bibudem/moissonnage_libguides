@@ -14,6 +14,19 @@ command -v gh >/dev/null || { echo "GitHub CLI (gh) est introuvable. L'installer
 command -v swift >/dev/null || { echo "swift est introuvable. Installer les outils de développement : xcode-select --install"; exit 1; }
 ls cles-publiques/*.pem >/dev/null 2>&1 || { echo "Aucune clé publique dans cles-publiques/. La produire : swift outils/signer.swift cle-publique > cles-publiques/NOM-DU-MAC.pem"; exit 1; }
 
+# La version doit exister et être encore en brouillon : une version publiée est immuable
+# et ne peut plus recevoir de signature.
+brouillon="$(gh release view "$version" --repo "$depot" --json isDraft --jq .isDraft 2>/dev/null || true)"
+if [ -z "$brouillon" ]; then
+  echo "Aucune version $version sur GitHub. Attendre la fin de la construction (onglet Actions), puis relancer ce script."
+  exit 1
+fi
+if [ "$brouillon" != "true" ]; then
+  echo "La version $version est déjà publiée. Une version publiée ne peut plus recevoir de signature."
+  echo "Créer une nouvelle version (étiquette suivante), puis relancer ce script."
+  exit 1
+fi
+
 travail="$(mktemp -d)"
 
 echo "1/4  Téléchargement de $fichier ($version, brouillon)"
