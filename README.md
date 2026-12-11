@@ -1,84 +1,106 @@
 # Moissonneur de LibGuides
 
-Moissonneur de LibGuides recueille la structure et les hyperliens des guides LibGuides d'un ou de plusieurs établissements.
+L'outil Moissonneur de LibGuides sert à faire l'extraction de la structure et des hyperliens d'un ou de plusieurs sites LibGuides.
 
 ## Introduction
 
-LibGuides est la plateforme de Springshare qui sert à publier des guides de bibliothèque. Un guide comporte une ou plusieurs pages. Une page peut comporter des sous-pages. Les pages contiennent des hyperliens vers des ressources : bases de données, revues, livres et sites Web.
+### LibGuides
 
-Le moissonnage du Web est l'extraction automatique de données d'un ou de plusieurs sites Web, en vue de leur utilisation dans un autre contexte.
+LibGuides est la plateforme de Springshare qui sert à publier des guides de bibliothèque.
 
-Pour chaque site LibGuides, le programme produit :
+Un site LibGuides est hébergé par un établissement, par exemple une université. Il comprend des guides. Chaque guide se compose :
 
-- la liste des guides, avec leur type et leur licence;
-- les pages et les sous-pages de chaque guide;
+- d'une ou de plusieurs pages;
+- de sous-pages, placées sous les pages dans le menu du guide;
+- d'hyperliens vers des ressources externes, par exemple des bases de données, des revues, des livres et des sites Web.
+
+#### Structure
+
+```mermaid
+flowchart TD
+  S["Site"] --> G["Guide"] --> P["Page"] --> SP["Sous-page"] --> H["Hyperliens"]
+```
+
+## Contenu moissonné
+
+Pour chaque site, le Moissonneur de LibGuides produit :
+
+- la liste des guides, incluant leur type (général, de cours, disciplinaire, thématique ou interne) et l'identification de leur licence;
+- la structure du site (pages et sous-pages de chaque guide);
 - les hyperliens de chaque page.
 
-Le programme fonctionne sur l'ordinateur de l'utilisateur. Son interface s'affiche dans le navigateur Web.
+Le programme fonctionne localement. Son interface s'affiche dans un navigateur Web.
 
 ## Installation
 
 ### Windows
 
-Les étapes suivantes décrivent le téléchargement avec Microsoft Edge. Edge affiche des avertissements pour un fichier téléchargé peu répandu.
+#### Microsoft Edge
 
 1. Sur la page « Releases » du répertoire GitHub, cliquer sur **moissonneur_libguides.exe**.
-2. Si Edge affiche « Que voulez-vous faire avec moissonneur_libguides.exe? », cliquer sur **Enregistrer**.
+2. Si le message suivant s'affiche « Que voulez-vous faire avec moissonneur_libguides.exe? », cliquer sur **Enregistrer**.
 3. Edge affiche « moissonneur_libguides.exe n'est pas fréquemment téléchargé ». Placer le pointeur sur ce message, cliquer sur l'icône **…**, puis sur **Conserver**.
 4. Dans la fenêtre « Vérifiez que vous faites confiance à moissonneur_libguides.exe avant de l'ouvrir », cliquer sur la flèche à droite de **Supprimer**, puis sur **Conserver quand même**.
 5. Cliquer sur **Ouvrir un fichier**.
 
 ### macOS, ou Windows avec Python
 
-Cette installation exige Python 3.8 ou une version plus récente, à installer à partir de la page [Python, « Downloads »](https://www.python.org/downloads/). Python fournit pip, son outil d'installation.
+L'installation exige Python 3.8 ou une version plus récente, à installer à partir de la page [Python, « Downloads »](https://www.python.org/downloads/). Python installe aussi pip.
 
-Dans le Terminal (macOS) ou dans PowerShell (Windows), taper la commande d'installation :
+Dans le Terminal (macOS) ou dans PowerShell (Windows), inscrire :
 
 ```
 python3 -m pip install https://github.com/bibudem/moissonneur_libguides/archive/refs/tags/v0.1.5.zip
 ```
 
-Sous Windows, remplacer `python3` par `py`. Pour une nouvelle version, taper la même commande avec le nouveau numéro.
+Sous Windows, remplacer `python3` par `py`. Pour une autre version, par exemple v0.1.6, remplacer le numéro dans la commande.
 
 Pour lancer le programme, taper `python3 -m moissonneur_libguides`.
 
 ## Fonctionnement
 
-Au lancement, une invite de commandes s'ouvre, puis l'interface s'affiche dans le navigateur. L'invite de commandes doit rester ouverte pendant le moissonnage. Fermer l'invite de commandes ferme le programme.
+Au lancement, une invite de commandes s'ouvre, puis l'interface s'affiche dans le navigateur. L'invite de commandes doit rester ouverte pendant la durée de l'utilisation. Fermer l'invite de commandes ferme le programme.
 
 1. Inscrire les adresses des sites dans le champ **Sites LibGuides**, une adresse par ligne.
-2. Pour un essai, cocher **Limiter le nombre de guides par site**, puis inscrire un nombre. Les guides sont alors sélectionnés par ordre alphabétique de titre. Ils ne forment pas un échantillon représentatif.
-3. Cliquer sur **Lancer**.
+2. Facultatif : cocher **Limiter le nombre de guides par site** pour restreindre les résultats, par exemple pour un test. Les guides sont alors sélectionnés par ordre alphabétique de titre.
+3. Cliquer sur **Lancer** pour démarrer le moissonnage.
 4. Suivre l'avancement dans la section « Progression ».
-5. À la fin, télécharger les fichiers de la section « Fichiers ».
+5. Télécharger les fichiers produits dans la section « Fichiers ».
+6. Consulter la représentation hiérarchique des sites (guides, pages, sous-pages, hyperliens) dans la section « Structure ».
 
-Le bouton **Arrêter** interrompt le moissonnage. Le bouton **Lancer** le reprend là où il s'est arrêté, et ajoute les guides publiés depuis le moissonnage précédent. Le bouton **Supprimer les résultats** supprime les fichiers et la structure : le moissonnage suivant recommence au début.
+Les boutons suivants agissent sur le moissonnage :
+
+- **Arrêter** interrompt le moissonnage;
+- **Lancer** reprend le moissonnage là où il s'est arrêté, et ajoute les guides publiés depuis le moissonnage précédent;
+- **Supprimer les résultats** supprime les fichiers, la structure et la base de reprise : le moissonnage suivant recommence au début.
 
 ## Résultats
 
-| Fichier | Contenu |
-|---|---|
-| `guides.csv` | Un guide par ligne : adresse, site, titre, identifiant, état, type et licence. |
-| `pages.csv` | Une page par ligne : guide, identifiant, titre, page parente, adresse et état. |
-| `hyperliens.csv` | Un hyperlien par ligne : guide, page, adresse et texte de l'hyperlien. |
-| `structure.json` | Hiérarchie des sites, des guides, des pages et des hyperliens. |
-| `structure.html` | Hiérarchie, sous forme de page Web dépliable. |
-| `structure.md` | Hiérarchie, sous forme de liste à puces en Markdown. |
+| Fichier | Structure | Champs |
+|---|---|---|
+| `guides.csv` | Un guide par ligne | `adresse`, `site`, `titre`, `guide_id`, `etat`, `type_de_guide`, `licence` |
+| `pages.csv` | Une page par ligne | `guide`, `page_id`, `titre`, `parent_id`, `adresse`, `etat` |
+| `hyperliens.csv` | Un hyperlien par ligne | `numero`, `guide`, `page_id`, `adresse`, `texte` |
+| `structure.json` | Hiérarchie des sites, des guides, des pages et des hyperliens | |
+| `structure.html` | Hiérarchie, sous forme de page Web dépliable | |
+| `structure.md` | Hiérarchie, sous forme de liste à puces en Markdown | |
 
-Dans `pages.csv`, la colonne `parent_id` contient l'identifiant de la page parente d'une sous-page. La colonne `etat` a l'une des valeurs suivantes :
+Dans `pages.csv`, la colonne `parent_id` contient l'identifiant de la page parente d'une sous-page.
 
-- `fait` : élément moissonné;
-- `a_faire` : élément en attente;
-- `erreur` : élément non moissonné à cause d'une erreur;
-- `interdit` : élément exclu par le fichier robots.txt du site.
+Pour chaque élément, la colonne `etat` a l'une des valeurs suivantes :
 
-Le nom de chaque fichier téléchargé commence par la date du moissonnage, par exemple `2026-12-10_guides.csv`. Les fichiers sont aussi conservés dans le dossier `Documents/Moissonneur de LibGuides`.
+- `fait` : moissonnage terminé;
+- `a_faire` : en attente;
+- `erreur` : moissonnage impossible à cause d'une erreur;
+- `interdit` : ne peut être traité, exclu par le fichier robots.txt du site.
+
+Le nom de chaque fichier téléchargé porte la date du traitement en préfixe, par exemple `2026-12-10_guides.csv`. Une copie de chaque fichier, sans la date, est automatiquement déposée dans le dossier `Documents/Moissonneur de LibGuides`.
 
 Les fichiers CSV s'ouvrent dans Excel. Le fichier `structure.json` s'importe dans OpenRefine, ou dans Excel par Power Query.
 
 ## Types de guide
 
-L'auteur d'un guide lui attribue un type dans LibGuides. L'usage des types varie d'un établissement à l'autre.
+Un auteur attribue un type à son guide. L'usage peut varier d'un site à l'autre.
 
 | Numéro | Type |
 |---|---|
@@ -88,15 +110,23 @@ L'auteur d'un guide lui attribue un type dans LibGuides. L'usage des types varie
 | 4 | Guide thématique |
 | 5 | Guide interne |
 
+LibGuides fournit seulement le numéro du type. Seul le type 3 est documenté, par Hennesy et Adams (2021). Les noms des autres types sont déduits des guides observés.
+
 Un guide sans type apparaît comme « Guide ».
 
-## Règles de moissonnage
+## Conditions et limites d'utilisation
 
-Chaque site déclare dans un fichier robots.txt les pages qu'un robot d'indexation peut consulter et le délai à respecter entre deux requêtes. Le programme lit ce fichier avant de moissonner un site. Il exclut les pages interdites et attend au moins 10 secondes entre deux requêtes. Chaque page demande une requête : un site de 1 000 pages demande environ 2 h 50.
+### Prévention contre la surcharge des serveurs
 
-Le programme relève la licence Creative Commons déclarée dans la page d'accueil de chaque guide. Une licence déclarée peut viser une partie des guides seulement : à l'Université de Montréal, elle vise les guides créés par les Bibliothèques. Un guide sans licence déclarée est protégé par le droit d'auteur. Avant un moissonnage, consulter les conditions d'utilisation de chaque site.
+Chaque site consigne dans un fichier `robots.txt` le contenu qu'un robot d'indexation peut consulter, ainsi que l'intervalle à respecter entre deux requêtes. L'outil lit ce fichier avant de moissonner un site. Il exclut les pages interdites et respecte un intervalle d'au moins 10 secondes entre deux requêtes, ou l'intervalle plus long demandé par le site.
 
-Le programme recueille des titres, la structure des guides et l'adresse des hyperliens. Il ne copie pas le texte des guides. Pour une question sur l'utilisation équitable, consulter le service du droit d'auteur de votre établissement.
+Chaque page nécessite une requête. Par conséquent, le traitement d'un site de 1 000 pages dure environ 2 h 50.
+
+### Droits d'utilisation
+
+Le programme recueille des titres, la structure et l'adresse des hyperliens de LibGuides diffusés publiquement. Il ne copie pas le texte des guides. Pour une question sur l'utilisation équitable, consulter le service du droit d'auteur de votre établissement.
+
+Les sites, les guides ou certaines de leurs parties peuvent être visés par des droits d'utilisation restreignant leur usage. Avant d'utiliser l'outil, toujours consulter les conditions d'utilisation de chaque site. L'absence de licence explicite n'empêche pas le contenu d'être couvert par le droit d'auteur.
 
 ## Architecture fonctionnelle
 
@@ -175,7 +205,7 @@ swift outils/signer.swift cle-publique > cles-publiques/NOM-DU-MAC.pem
 
 ## Licence
 
-Le code est publié sous licence MIT. Les logos des Bibliothèques de l'Université de Montréal sont exclus de cette licence.
+Le code est publié sous licence MIT. Les logos des bibliothèques de l'Université de Montréal sont exclus de cette licence.
 
 ## Sources
 
