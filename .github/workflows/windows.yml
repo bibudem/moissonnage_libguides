@@ -9,7 +9,9 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write  # nécessaire pour joindre le .exe à la version publiée
+  contents: write      # joindre le .exe à la version publiée
+  id-token: write      # attestation de provenance (Sigstore)
+  attestations: write  # attestation de provenance
 
 jobs:
   windows:
@@ -43,15 +45,26 @@ jobs:
           Stop-Process -Id $programme.Id
           if ($page.StatusCode -ne 200 -or $etat.StatusCode -ne 200) { exit 1 }
 
+      # Attestation de provenance : le .exe a été construit ici, à partir de ce code.
+      # Vérification : gh attestation verify moissonnage_libguides.exe --repo bibudem/moissonnage_libguides
+      - name: Attester la provenance du .exe
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/moissonnage_libguides.exe
+
       - uses: actions/upload-artifact@v4
         with:
           name: Moissonnage-de-LibGuides-Windows
           path: dist/moissonnage_libguides.exe
 
       # Version publiée (étiquette v…) : le .exe est joint à la page « Releases »,
-      # où il se télécharge sans compte GitHub.
-      - name: Joindre le .exe à la version publiée
+      # où il se télécharge sans compte GitHub. Avec les versions immuables, le fichier
+      # doit être joint au brouillon, avant la publication.
+      - name: Créer la version en brouillon, joindre le .exe, puis publier
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" "dist/moissonnage_libguides.exe" --title "${{ github.ref_name }}" --generate-notes
+        run: |
+          gh release create "${{ github.ref_name }}" --draft --title "${{ github.ref_name }}" --generate-notes
+          gh release upload "${{ github.ref_name }}" "dist/moissonnage_libguides.exe"
+          gh release edit "${{ github.ref_name }}" --draft=false

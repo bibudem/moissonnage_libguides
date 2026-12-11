@@ -156,7 +156,14 @@ L'option `--limite` fixe le nombre de guides par site.
 
 ### Version Windows
 
-GitHub Actions construit `moissonnage_libguides.exe` avec PyInstaller, à chaque étiquette de version (`v1.0.0`, par exemple). La construction teste le démarrage du programme, puis joint le fichier à la page « Releases ». Le fichier `.github/workflows/windows.yml` décrit ces étapes.
+GitHub Actions construit `moissonnage_libguides.exe` avec PyInstaller, à chaque étiquette de version (`v1.0.0`, par exemple). La construction teste le démarrage du programme, produit une attestation de provenance, puis joint le fichier à la page « Releases ». Le fichier `.github/workflows/windows.yml` décrit ces étapes.
+
+Les versions publiées sont immuables : leurs fichiers et leur étiquette ne changent plus après la publication. Pour vérifier qu'un fichier téléchargé est authentique, utiliser GitHub CLI :
+
+```
+gh release verify-asset v0.1.0 moissonnage_libguides.exe --repo bibudem/moissonnage_libguides
+gh attestation verify moissonnage_libguides.exe --repo bibudem/moissonnage_libguides
+```
 
 ## Licence
 
